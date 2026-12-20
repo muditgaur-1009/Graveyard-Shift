@@ -1,6 +1,6 @@
 # Working in this repo (for Tirion and any other agent)
 
-Graveyard Shift is an Omega crew that clears SonarQube tech debt on an open-source
+Night Freight is an Omega crew that clears SonarQube tech debt on an open-source
 fork overnight. Tirion writes every code change on the fork; nothing merges until
 SonarQube passes the pull request. The design is in the team's strategy doc; the
 build order is in `docs/tirion-prompts/`.

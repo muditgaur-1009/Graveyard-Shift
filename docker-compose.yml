@@ -1,4 +1,4 @@
-# Graveyard Shift
+# Night Freight
 #
 #   Mac (recommended): run Ollama natively so it uses the GPU, then
 #     docker compose up -d crew
@@ -10,12 +10,12 @@
 #     docker compose run --rm crew node src/doctor/cli.ts --live
 #     docker compose run --rm crew tirion auth login --setup
 
-name: graveyard-shift
+name: night-freight
 
 services:
   crew:
     build: .
-    image: graveyard-shift-crew:dev
+    image: night-freight-crew:dev
     # A tiny init as PID 1, so killing the crew's node process (the chaos test)
     # ends the container and the restart policy below brings it back.
     init: true

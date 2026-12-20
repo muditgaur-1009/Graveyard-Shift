@@ -2,6 +2,56 @@
 
 A few lines per choice: what we chose, why, and what we gave up. Newest first.
 
+## 2026-12-21 · The project is called Night Freight
+
+**Chose:** Night Freight, picked by Mudit, in place of Graveyard Shift. The
+command line is `nf` and the crew's branches start with `nf/`.
+
+**Why:** it matches the departures-board design (freight trains run at night
+and carry real cargo, here the fixes), says "overnight" without borrowing the
+hackathon's own name, and `gs` already belongs to Ghostscript on many machines.
+
+**Kept:** the GitHub repository `muditgaur-1009/Graveyard-Shift` and the
+SonarQube project key `muditgaur-1009_Graveyard-Shift`, because changing them
+breaks CI and the SonarQube link. Renaming the GitHub repository is safe
+(GitHub redirects the old URL); the SonarQube key stays as it is.
+
+## 2026-12-21 · The dashboard looks like a night departures board
+
+**Chose:** a redesign with the `frontend-design-deslop` skill (samber/cc-skills,
+MIT, installed for Claude in `~/.claude/skills/`). Issues are departures on a
+board, the key figures are split-flap cells, the agent flow is a transit line
+map, and the colours are amber signage on a near-black station. Everything is
+recorded in `DESIGN.md`, which prompt 13 now points Tirion at.
+
+**Why:** the first design looked like every AI-made dashboard (Inter, rounded
+glass cards, a drawn graveyard). A board is instantly readable, explains the
+pipeline without words (platform = agent, remark = state), and is memorable in
+a demo video. Mudit picked it from three directions.
+
+**Gave up:** the graveyard illustration and a light mode (the product runs at
+night).
+
+## 2026-12-21 · Features for impact, a redesigned dashboard, and a CLI
+
+**Chose:** five additions, designed as working prototypes with sample data
+(`docs/design/`) and specified for Tirion in prompts 13 and 14:
+- a dry-run preview before the night, where unticking a rule edits `policy.yaml`;
+- tech debt removed, from SonarQube's own `effort` per issue, as the headline
+  number;
+- a Morning section with a pull request description for the original project,
+  so the fixes reach real users (a person opens it, never the crew);
+- past nights with replay, so judges can watch the 6-hour run in minutes;
+- the `nf` command line, with the same views, `watch`, and `--json` for scripts.
+
+**Why:** the judges score impact and usefulness. "Minutes of debt removed" and
+"a pull request ready for upstream" turn a log of merges into value someone can
+see. The preview builds trust before an unattended night. The CLI serves
+developers who live in a terminal and judges with only SSH.
+
+**Gave up:** a policy editor beyond on/off per rule (edit `policy.yaml` by hand
+for the rest), and opening the upstream pull request automatically.
+
 ## 2026-12-20 · qwen3.5:9b is Tirion's local coding model
 
 **Chose:** `qwen3.5:9b` (7.6 GB) for the `local` profile, replacing
@@ -75,6 +125,6 @@ SonarQube. That means two fewer dependency trees to keep green.
 Tirion writes the crew (everything the prompts in `docs/tirion-prompts/` ask
 for). Claude wrote the scaffolding: Docker, Compose, CI, SonarQube config, the
 doctor (`src/doctor/`), `AGENTS.md`, these docs, the prompt pack and the
-dashboard's design prototype (`docs/design/`, sample data only). Tirion builds
-the real dashboard from prompt 13. The README
+dashboard and CLI design prototypes (`docs/design/`, sample data only). Tirion
+builds the real dashboard and CLI from prompts 13 and 14. The README
 lists both, as the rules require.

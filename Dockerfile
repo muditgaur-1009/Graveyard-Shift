@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# The Graveyard Shift crew: Node 22 + Omega + Tirion CLI + git + gh, on Linux.
+# The Night Freight crew: Node 22 + Omega + Tirion CLI + git + gh, on Linux.
 # Why a container: Omega's CI tests Linux only, and the target fork's npm install
 # and tests (untrusted code) run here instead of on the laptop.
 

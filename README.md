@@ -1,7 +1,7 @@
-# Graveyard Shift
+# Night Freight
 
-**You go to sleep with a tech-debt graveyard and wake up to SonarQube-passed pull
-requests, plus a short list of what needs you.**
+**Your tech debt leaves on the overnight freight. You wake up to SonarQube-passed
+pull requests, plus a short list of what needs you.**
 
 An Omega crew works through a real open-source fork overnight: it fixes
 SonarQube issues that a safe-fix policy allows, and writes tests for the
@@ -75,12 +75,17 @@ Ollama, installs packages, builds the crew image and runs the health check. Then
    ```
    Watch it with `npm run logs`.
 
-   _Coming with build step 13:_ `docker compose up -d` also starts a dashboard
-   at http://localhost:4000. Paste your fork's link there to start the night,
-   then watch each agent live, follow every issue with the reason for each
-   decision, and read or download the log. Try the design now: open
+   _Coming with build steps 13 and 14:_ `docker compose up -d` also starts a
+   dashboard at http://localhost:4000. Paste your fork's link, preview the night
+   (which rules, how many issues, how much tech debt) and start it. Then watch
+   each agent live, the flow between them and SonarQube's numbers; in the
+   morning, copy a ready pull request for the original project. The same from a
+   terminal: `npm run nf` (status), `npm run nf -- watch`, `-- preview <fork>`,
+   `-- report`.
+
+   Try both designs now, with sample data: open
    [`docs/design/dashboard-prototype.html`](docs/design/dashboard-prototype.html)
-   in a browser (sample data).
+   in a browser, and run `npm run -s design:cli` (then `-- watch` or `-- help`).
 
 On Linux, or without Ollama installed, run Ollama in Docker as well:
 `docker compose --profile ollama up -d`, with `CREW_OLLAMA_HOST=http://ollama:11434`
@@ -132,7 +137,8 @@ Rules for agents working here: [`AGENTS.md`](AGENTS.md).
 - **Ollama**: local models for Omega's agents, and optionally for Tirion.
 - **Secondary AI tool: Claude**, for planning, reviews, documentation and the
   repo scaffolding (Docker, CI, SonarQube config, the doctor in `src/doctor/`,
-  the Tirion prompt pack).
+  the Tirion prompt pack, the design prototypes). Its design work followed the
+  `frontend-design-deslop` skill by samber (MIT); the result is in `DESIGN.md`.
 
 ## Limits and next steps
 

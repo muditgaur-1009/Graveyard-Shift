@@ -11,6 +11,12 @@ The design is fixed: copy the layout, wording, palette and behaviour of
 "Use a sample fork", then "Start the night"). Replace its sample data with the
 real files. Where this prompt and the prototype disagree, this prompt wins.
 
+The look is a night departures board, and it is written down in
+[`DESIGN.md`](../../DESIGN.md): fonts, OKLCH colour tokens, radii, motion, the
+split-flap figures, the departures board on Home and the flow graph drawn as a
+line map. Put the tokens in one CSS file and use only them; DESIGN.md wins over
+any value you are tempted to invent.
+
 ## Where the data comes from
 The dashboard only reads what the crew already writes. It never talks to the
 crew process, so it keeps working while the crew is killed and restarted.
@@ -116,6 +122,79 @@ The dashboard shows what SonarQube itself says, not what the crew believes.
 - README: replace "edit `TARGET_REPO`" in the quickstart with "open
   http://localhost:4000 and paste your fork".
 
+## Features that make the night easier and its result bigger
+The redesigned prototype adds these. Build each one; they reuse what earlier
+steps made.
+- **Preview before starting (dry run).** After the five checks, `POST
+  /api/preview` runs the Scout (step 05) and the policy half of Triage (step
+  06) with `dryRun: true`: nothing is fixed, no branch is made, no model writes
+  code. It returns each allowed rule with a plain-words name, its issue count
+  and the sum of SonarQube's `effort` for those issues, plus the coverage-lane
+  files, the queue size and a time estimate. Unticking a rule calls `POST
+  /api/policy`, which rewrites only the rule list in `policy.yaml` (keep every
+  other line and comment) and is refused once a night is running.
+- **Tech debt removed.** SonarQube's issue search returns `effort` (such as
+  `5min` or `1h10min`) for every issue. Parse it to minutes, store it on the
+  ledger item at Scout time, and sum it over merged fix-lane items. Show it as
+  the first figure, as a chart over the night, and in the Morning section. It is
+  SonarQube's estimate, and the page says so.
+- **Morning section.** When `RUN END` arrives: debt removed, merged count, open
+  issues and coverage from start to end, restarts survived, and the Needs you
+  list with reasons. The Reporter (step 10, small change) also writes
+  `runs/<night>/upstream-pr.md`: a pull request description for the original
+  project with a table of every merged fix (rule, file and line, change, gate
+  result, fork PR). The page shows it with a Copy button and a link to the
+  fork's compare page. The crew never opens a pull request on someone else's
+  repository; a person does.
+- **Past nights and replay.** `GET /api/nights` lists every `runs/*/summary.json`.
+  Replay streams that night's `events.jsonl` through the same view at 1×, 4× or
+  15× (`GET /api/nights/:id/events`, read-only; `:id` must match a folder name
+  exactly). Judges can watch the 6-hour run in minutes.
+- **Notifications.** A "Notify me" toggle uses the browser's Notification API
+  (asked for only on click) for `NEEDS YOU` and `RUN END`, with an in-page
+  message when permission is refused.
+- **Pages as tabs.** Home, Crew & flow, SonarQube, Issues, Log, Morning and
+  Nights, one page each, as an ARIA tab list (`role="tablist"`, arrow keys,
+  Home and End) under the top bar. Crew & flow shows the seven agents, the
+  current issue's steps, then the agent flow graph, so who is working and how
+  the work moves are read together. The URL keeps the page (`#/crew`; an old
+  `#/flow` link opens it too), so a
+  reload or a shared link opens it. Tabs carry badges: issue count (red with
+  the Needs you count when there is one), log lines, a tick on Morning when the
+  report is ready. A hidden page's graphs redraw when it is shown.
+- **Home is where the night runs.** The fork-link card goes through Fork,
+  Preview, Start, Running, and stays on Home after the start as the control
+  card: the fork's name and link, what the crew is doing in one line, a
+  progress bar to `NIGHT_STOP_AT`, and the buttons. Beside it, the figures;
+  under it, "Right now" (the current issue and its steps) and the latest 7
+  events. While a night runs, the intro text is hidden so the controls are at
+  the top.
+- **Start, Stop, Resume.** Start is the preview's button. Stop needs a second
+  press within 4 seconds ("Press again to stop"). Resume appears while
+  stopped. After `RUN END`, "Start a new night" goes back to the form with the
+  link filled in. See "Stop and Resume" below for what they do.
+- **Finding things.** Issue filters (all, in progress, merged, needs you,
+  skipped); a log search box; every issue's dialog shows the matching CLI
+  command (`nf item <id>`, step 14).
+
+## Stop and Resume
+A person pressing a button is a human input, and the hackathon counts only
+unattended hours. So both are allowed, logged and counted, never hidden.
+- `POST /api/stop` and `POST /api/resume` (same Origin and content-type rules
+  as start) write `state/control.json` atomically: `{ action: "stop" | "run",
+  at, by: "dashboard" }`.
+- `src/night-manager.ts` (small change, with step 09's tests extended): check
+  `control.json` before starting each step. On `stop`: let the current step
+  finish its write, log `STOP by=dashboard human_input=1`, keep the heartbeat,
+  start nothing. On `run` after a stop: log `RESUME by=dashboard
+  human_input=1`, run `recoverInFlight`, carry on. A restart by Docker while
+  stopped stays stopped.
+- `summary.json` gets `humanInputs`, and `RUN END` logs `human_inputs=<n>`. The
+  control card says how many there were and that such a night does not count
+  as unattended. The Morning Report lists each one with its time.
+- Stop is not a kill. `docker compose stop crew` stays the hard stop, and the
+  chaos test keeps using SIGKILL.
+
 ## Safety
 - Tokens never reach the browser: no response body, header or log line holds
   `GITHUB_TOKEN`, `SONAR_TOKEN` or any other secret.
@@ -125,8 +204,9 @@ The dashboard shows what SonarQube itself says, not what the crew believes.
 - Headers on every response: `Content-Security-Policy: default-src 'self';
   style-src 'self' https://fonts.googleapis.com; font-src
   https://fonts.gstatic.com`, `X-Content-Type-Options: nosniff`.
-- After a night starts the page has no controls that change the run. The
-  hackathon counts only unattended hours; to stop, `docker compose stop crew`.
+- The only controls that change a running night are Stop and Resume, and
+  each is logged as a human input with its time. The official 6-hour run
+  must show `human_inputs=0`.
 - Paths are never built from request input except `:id`, which must match a
   ledger id exactly.
 
@@ -147,6 +227,19 @@ The dashboard shows what SonarQube itself says, not what the crew believes.
 - Server, on a random port with fakes: the Origin rule, the content type rule,
   `/api/stream` sends appended lines and resumes from `Last-Event-ID`, no
   response contains the fake token or the fake SonarQube token.
+
+- Preview: a dry run makes no branch, commit, pull request or model edit;
+  `/api/policy` keeps comments and other keys, and is refused while running.
+- `effort` parsing: `5min`, `1h`, `1h10min`, `2d` (a SonarQube day is 8 hours),
+  missing.
+- `upstream-pr.md` from a fixture ledger (snapshot), with no secrets in it.
+- Stop and Resume: `control.json` is written atomically; the Night Manager
+  starts no step while stopped, finishes the step in flight, resumes without
+  repeating a finished step, stays stopped across a restart, and counts
+  `human_inputs` in `RUN END` and `summary.json`. The second-press rule and
+  the button states per run state (running, stopped, restarting, finished).
+- Tabs: arrow keys move between tabs; `#/sonar` opens the SonarQube page;
+  exactly one page is visible.
 
 ## Done means
 `npm run check` passes with 85% coverage or more on the new files. With

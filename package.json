@@ -1,5 +1,5 @@
 {
-  "name": "graveyard-shift",
+  "name": "night-freight",
   "version": "0.1.0",
   "description": "An Omega night crew that clears SonarQube tech debt on an open-source fork while you sleep. Tirion writes every change; nothing merges until SonarQube passes.",
   "license": "MIT",
@@ -18,7 +18,8 @@
     "plug-test": "node --env-file-if-exists=.env src/plug-test.ts",
     "up": "docker compose up -d crew",
     "logs": "docker compose logs -f crew",
-    "down": "docker compose down"
+    "down": "docker compose down",
+    "design:cli": "node docs/design/cli-prototype.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

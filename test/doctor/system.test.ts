@@ -13,7 +13,7 @@ test("execCommand returns output and exit codes", async () => {
 });
 
 test("execCommand rejects when the command is missing", async () => {
-  await assert.rejects(execCommand("graveyard-shift-no-such-command", []), /not on PATH/);
+  await assert.rejects(execCommand("night-freight-no-such-command", []), /not on PATH/);
 });
 
 test("freeDiskBytes reads a positive number", async () => {

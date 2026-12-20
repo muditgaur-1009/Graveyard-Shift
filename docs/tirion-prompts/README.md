@@ -33,10 +33,13 @@ says so.
 | 10 | Reporter (Morning Report) | Shruti | Sun |
 | 11 | Plug test | Shruti | Sun |
 | 12 | Chaos, preflight, fork setup | Shruti | Sun |
-| 13 | Dashboard (paste a fork, watch live) | Shruti | Mon |
+| 13 | Dashboard (paste a fork, preview, watch live, morning, replay) | Shruti | Mon |
+| 14 | `nf` command line | Mudit | Mon |
 
-Step 13 needs 01, 02, 09 and 10. Its design is fixed by
-`docs/design/dashboard-prototype.html`: open it in a browser to see it work.
+Step 13 needs 01, 02, 05, 06, 09 and 10; step 14 needs 13's `view.ts` and
+`start.ts`. Their designs are fixed by `docs/design/dashboard-prototype.html`
+(open it in a browser) and `docs/design/cli-prototype.mjs`
+(`npm run -s design:cli -- help`). Both use sample data only.
 
 Steps 01 to 04 are a chain. 05 and 06 only need 01 and 02, so Shruti can start
 them as soon as 02 is merged.

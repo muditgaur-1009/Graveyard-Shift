@@ -5,7 +5,7 @@ Nothing merges until SonarQube passes the pull request. This is the step that
 earns the "Best" integration level, so it must be boringly reliable.
 
 ## Every outside effect checks first (the step may be replayed after a kill)
-- Branch `gs/<sonar issue key>` (or `gs/cov-<slug>`): push only if the remote
+- Branch `nf/<sonar issue key>` (or `nf/cov-<slug>`): push only if the remote
   head differs.
 - PR: look for an open PR with that head before creating one.
 - Merge: check whether the PR is already merged before merging.
