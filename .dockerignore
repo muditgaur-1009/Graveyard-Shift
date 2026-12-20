@@ -1,0 +1,11 @@
+node_modules
+coverage
+.git
+.env
+.env.*
+state
+work
+runs
+.tirion-home
+.scannerwork
+config/tirion/user-settings.toml

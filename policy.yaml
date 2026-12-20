@@ -1,0 +1,47 @@
+# Safe-fix policy: the Triage agent reads this before any item reaches Tirion.
+# STARTER VALUES. On day 2, replace allow.rules with rule keys picked from the
+# fork's real SonarQube issues (Issues tab > Rule facet), and record why in
+# docs/decisions.md.
+
+version: 1
+
+allow:
+  # Rules the crew may fix by itself. Keep them mechanical and behavior-neutral.
+  rules:
+    - javascript:S1481 # unused local variable
+    - javascript:S1128 # unused import
+    - javascript:S1854 # useless assignment (dead store)
+    - javascript:S3504 # var instead of let/const
+    - javascript:S1488 # local variable returned right after it is assigned
+    - javascript:S1126 # if-then-else that only returns a boolean literal
+  max_severity: MAJOR # BLOCKER and CRITICAL go to "Needs you"
+  issue_types: [CODE_SMELL, BUG]
+
+report_only:
+  # Listed in the Morning Report with a note, never changed.
+  issue_types: [VULNERABILITY, SECURITY_HOTSPOT]
+  public_api_changes: true
+
+never_touch:
+  # Paths the crew must not edit, in globs. Tirion hooks block these too.
+  - "**/package-lock.json"
+  - "**/yarn.lock"
+  - "**/pnpm-lock.yaml"
+  - ".github/**"
+  - "**/*.config.{js,cjs,mjs,ts}"
+  - "scripts/release*"
+
+fix_lane:
+  require_tests_for_file: true # a file without tests goes to the coverage lane first
+
+coverage_lane:
+  enabled: true
+  max_files_per_night: 25
+  test_only: true # may add or change test files only
+
+limits:
+  max_changed_lines: 40
+  max_files_per_pr: 3
+  one_rule_one_file_per_pr: true
+  attempts_per_item: 2 # then "Needs you" with the reason
+  gate_wait_minutes: 20

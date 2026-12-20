@@ -1,0 +1,73 @@
+# Graveyard Shift
+#
+#   Mac (recommended): run Ollama natively so it uses the GPU, then
+#     docker compose up -d crew
+#   Linux or no Ollama installed: run Ollama in a container too
+#     docker compose --profile ollama up -d
+#     (and set CREW_OLLAMA_HOST=http://ollama:11434 in .env)
+#
+# One-off commands run in the same image:
+#     docker compose run --rm crew node src/doctor/cli.ts --live
+#     docker compose run --rm crew tirion auth login --setup
+
+name: graveyard-shift
+
+services:
+  crew:
+    build: .
+    image: graveyard-shift-crew:dev
+    # A tiny init as PID 1, so killing the crew's node process (the chaos test)
+    # ends the container and the restart policy below brings it back.
+    init: true
+    # The restarter: after a crash or a chaos kill, Docker starts the crew again
+    # and it resumes from the ledger and checkpoints in ./state.
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      OLLAMA_HOST: ${CREW_OLLAMA_HOST:-http://host.docker.internal:11434}
+      TIRION_HOME: /home/node/.tirion
+      WORK_DIR: /home/node/work
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Evidence and state live on the host, so they survive the container.
+      - ./runs:/home/node/app/runs
+      - ./state:/home/node/app/state
+      - ./policy.yaml:/home/node/app/policy.yaml:ro
+      # The fork's clone and worktrees: a named volume, much faster than a Mac bind mount.
+      - work:/home/node/work
+      # Tirion's sessions and stored provider key.
+      - tirion-home:/home/node/.tirion
+      # Tirion settings (copied from config/tirion/user-settings.example.toml by scripts/setup.sh).
+      - ./config/tirion/user-settings.toml:/home/node/.tirion/config/user-settings.toml:ro
+    stop_grace_period: 30s
+
+  ollama:
+    image: ollama/ollama:0.40.22
+    profiles: ["ollama"]
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ollama-pull:
+    image: ollama/ollama:0.40.22
+    profiles: ["ollama"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_PULL_MODEL:-gemma4:latest}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  work:
+  tirion-home:
+  ollama:

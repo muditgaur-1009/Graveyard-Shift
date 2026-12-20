@@ -1,0 +1,47 @@
+# Tirion user settings for the crew.
+#
+# Copy to config/tirion/user-settings.toml (gitignored). docker-compose.yml mounts
+# it at $TIRION_HOME/config/user-settings.toml inside the crew container.
+# On the host, copy it to ~/.tirion/config/user-settings.toml instead.
+# Check it with: tirion config validate
+#
+# Source: tirioncode.com/docs/local-models and /docs/providers (read 2026-12-19).
+
+# --- Local: Ollama -----------------------------------------------------------
+# Free, private, slower. Tirion's prompts start above 10,000 tokens and it asks
+# Ollama for a 65,536-token window, so a 17 GB model on a 24 GB Mac can spill to
+# the CPU. Use it for trial runs; judge it on a real item before the official night.
+[provider_profiles.ollama]
+authentication = { primary = { source = "none" } }
+# From inside Docker on a Mac, Ollama runs on the host. On the host itself, delete
+# this line (the default is http://localhost:11434/api). With the compose
+# "ollama" profile, use http://ollama:11434/api.
+base_url = "http://host.docker.internal:11434/api"
+
+[model_profiles.local]
+provider_profile = "ollama"
+base_model = "qwen3.6-coder:35b-a3b"
+
+# --- Hosted: the provider you set up -----------------------------------------
+# Run `tirion auth login --setup` once (in the container:
+# `docker compose run --rm crew tirion auth login --setup`). It names its own
+# provider and model profiles; point [roles] at the one it made, or read a key
+# from the environment like this:
+#
+# [provider_profiles.openrouter]
+# service = "openrouter"
+# authentication = { primary = { source = "environment", name = "TIRION_OPENROUTER_KEY" } }
+#
+# [model_profiles.hosted]
+# provider_profile = "openrouter"
+# base_model = "<model id>"
+
+# --- Which profile builds ----------------------------------------------------
+[roles]
+build = "local"
+
+# --- Guardrails --------------------------------------------------------------
+[limits]
+# Hard stop per Tirion session, in US dollars. The Night Manager keeps its own
+# night budget (NIGHT_BUDGET_USD) on top of this.
+session_cost_cap_usd = 1.5

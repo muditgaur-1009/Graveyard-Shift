@@ -1,0 +1,17 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+config/tirion/user-settings.toml
+
+node_modules/
+coverage/
+.scannerwork/
+
+# Machine state (the ledger and checkpoints live here; runs/ is committed after a night)
+state/
+work/
+.tirion-home/
+
+.DS_Store
+*.log.tmp
