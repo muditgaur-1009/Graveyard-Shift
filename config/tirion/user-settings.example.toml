@@ -18,9 +18,11 @@ authentication = { primary = { source = "none" } }
 # "ollama" profile, use http://ollama:11434/api.
 base_url = "http://host.docker.internal:11434/api"
 
+# qwen3.5:9b fits fully on the GPU of a 24 GB Mac at Tirion's 65K context.
+# qwen3.6-coder:35b-a3b (17 GB) spilled to the CPU and took 18 minutes a fix.
 [model_profiles.local]
 provider_profile = "ollama"
-base_model = "qwen3.6-coder:35b-a3b"
+base_model = "qwen3.5:9b"
 
 # --- Hosted: the provider you set up -----------------------------------------
 # Run `tirion auth login --setup` once (in the container:

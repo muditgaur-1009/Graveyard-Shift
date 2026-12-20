@@ -2,6 +2,29 @@
 
 A few lines per choice: what we chose, why, and what we gave up. Newest first.
 
+## 2026-12-20 · qwen3.5:9b is Tirion's local coding model
+
+**Chose:** `qwen3.5:9b` (7.6 GB) for the `local` profile, replacing
+`qwen3.6-coder:35b-a3b` (17 GB).
+
+**Why:** on a 24 GB Mac the GPU gets about 16 GB. The 35B model plus Tirion's
+65K-token context did not fit, so part of it ran on the CPU. `qwen3.5:9b` runs
+100% on the GPU at 65K (8.4 GB loaded), and Qwen's model card puts its tool use
+well above the older 30B Qwen (TAU2 79.1 vs 41.9, BFCL-V4 66.1 vs 42.4).
+
+**Checked on 2026-12-20, Tirion 0.5.0.983 headless, $0.00 each:**
+- Remove an unused variable (S1481): 35B took 17 min 54 s
+  (`sess_7e22edab62d2aec1`); 9b took 31 s (`sess_c3992b6f0fa99c98`). Same diff.
+- Fix S1854, S1126 and S3504 in one file, then run the tests: 9b took 45 s
+  (`sess_b5b64799a6c612e4`), all 5 tests pass, test file untouched.
+
+**Gave up:** some polish. The 9b left mixed tab and space indentation, and once
+gave a wrong file path (it recovered by itself). So the crew should run the
+target repo's formatter after each edit, before the Reviewer. Nobody has
+published a SWE-bench score for it, so the first run on the fork is the real test.
+
+**Still:** a hosted model for the official night, if the budget allows.
+
 ## 2026-12-19 · Docker for the crew, Ollama for the thinking agents
 
 **Chose:** the crew runs in a Linux container (`docker compose up -d crew`).
@@ -37,7 +60,7 @@ lives in a named volume instead.
 | Part | Model | Why |
 | --- | --- | --- |
 | Triage, Reporter (Omega) | `ollama:gemma4:latest` | Short judgments, many of them: free and fast locally |
-| Fixer, Reviewer (Tirion) | Hosted provider for the official run; `local` (Ollama) for trial runs | Code edits need the strongest model we can afford; a 35B local model on 24 GB is slow and may spill to the CPU |
+| Fixer, Reviewer (Tirion) | Hosted provider for the official run; `local` (`qwen3.5:9b` on Ollama) for trial runs | Code edits need the strongest model we can afford; see the 2026-12-20 entry for the local choice |
 
 Switch Tirion's model in `config/tirion/user-settings.toml` under `[roles]`.
 Switch Omega's with `OMEGA_MODEL`.

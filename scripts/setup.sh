@@ -27,27 +27,34 @@ mkdir -p runs state
 # Reads one KEY=value from .env without sourcing it (values may hold symbols).
 env_value() { sed -n "s/^$1=//p" .env | tail -n 1; }
 
+# Pulls one Ollama model unless it is already there.
+ensure_model() {
+  if ollama list | awk 'NR>1 {print $1}' | grep -qx "$1"; then
+    echo "  $1 is pulled ($2)"
+  else
+    echo "  pulling $1 ($2)"
+    ollama pull "$1"
+  fi
+}
+
 say "Checking Ollama"
 OMEGA_MODEL_VALUE="$(env_value OMEGA_MODEL)"
 OMEGA_MODEL_VALUE="${OMEGA_MODEL_VALUE:-ollama:gemma4:latest}"
-case "$OMEGA_MODEL_VALUE" in
-  ollama:*)
-    MODEL="${OMEGA_MODEL_VALUE#ollama:}"
-    if command -v ollama >/dev/null 2>&1 && ollama list >/dev/null 2>&1; then
-      if ollama list | awk 'NR>1 {print $1}' | grep -qx "$MODEL"; then
-        echo "  $MODEL is pulled"
-      else
-        echo "  pulling $MODEL"
-        ollama pull "$MODEL"
-      fi
-    else
-      warn "Ollama is not running here. On a Mac, open the Ollama app."
-      warn "On Linux you can run it in Docker: docker compose --profile ollama up -d"
-      warn "and set CREW_OLLAMA_HOST=http://ollama:11434 in .env"
-    fi
-    ;;
-  *) echo "  OMEGA_MODEL is hosted ($OMEGA_MODEL_VALUE); no local model needed" ;;
-esac
+# Tirion's local coding model: base_model under [model_profiles.local].
+TIRION_LOCAL_MODEL="$(sed -n '/^\[model_profiles\.local\]/,/^\[/ s/^base_model *= *"\(.*\)"/\1/p' config/tirion/user-settings.toml | head -n 1)"
+if command -v ollama >/dev/null 2>&1 && ollama list >/dev/null 2>&1; then
+  case "$OMEGA_MODEL_VALUE" in
+    ollama:*) ensure_model "${OMEGA_MODEL_VALUE#ollama:}" "Omega agents" ;;
+    *) echo "  OMEGA_MODEL is hosted ($OMEGA_MODEL_VALUE); no local model needed" ;;
+  esac
+  if [ -n "$TIRION_LOCAL_MODEL" ]; then
+    ensure_model "$TIRION_LOCAL_MODEL" "Tirion's local coding model"
+  fi
+else
+  warn "Ollama is not running here. On a Mac, open the Ollama app."
+  warn "On Linux you can run it in Docker: docker compose --profile ollama up -d"
+  warn "and set CREW_OLLAMA_HOST=http://ollama:11434 in .env"
+fi
 
 say "Installing npm packages"
 npm ci

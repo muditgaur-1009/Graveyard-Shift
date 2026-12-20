@@ -84,7 +84,7 @@ in `.env`.
 | Part | Default | Change it with |
 | --- | --- | --- |
 | Omega agents (Triage, Reporter) | `ollama:gemma4:latest` | `OMEGA_MODEL` in `.env` (any `vendor:model`) |
-| Tirion (Fixer, Reviewer) | profile `local` on Ollama | `[roles] build` in `config/tirion/user-settings.toml` |
+| Tirion (Fixer, Reviewer) | profile `local`: `qwen3.5:9b` on Ollama | `[roles] build` in `config/tirion/user-settings.toml` |
 
 ## Judge guide: pull the plug in 60 seconds
 
