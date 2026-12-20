@@ -74,5 +74,7 @@ SonarQube. That means two fewer dependency trees to keep green.
 
 Tirion writes the crew (everything the prompts in `docs/tirion-prompts/` ask
 for). Claude wrote the scaffolding: Docker, Compose, CI, SonarQube config, the
-doctor (`src/doctor/`), `AGENTS.md`, these docs and the prompt pack. The README
+doctor (`src/doctor/`), `AGENTS.md`, these docs, the prompt pack and the
+dashboard's design prototype (`docs/design/`, sample data only). Tirion builds
+the real dashboard from prompt 13. The README
 lists both, as the rules require.

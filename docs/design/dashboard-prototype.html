@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graveyard Shift dashboard</title>
+<meta name="claude:search" content="A night-themed control panel for an AI crew that fixes SonarQube issues on a GitHub fork. You paste a fork link, watch seven agents work live, follow each issue from triage to merge, and read a plain-language log. Prototype with sample data, like a CI dashboard or mission control.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e141b;--sky:#121c26;--panel:#17212c;--line:#273442;--ink:#e9eef2;--muted:#9db0c0;--work:#6fe3c8;--wait:#8ab4ff;--bad:#ff6f5e;--ok:#4cc38a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:22px;margin-bottom:12px}
+h3{font-size:17px}
+a{color:var(--work)}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+button,input{font:inherit}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--work);outline-offset:2px}
+button.primary{background:var(--work);color:#06231d;border-color:var(--work);font-weight:600}
+button[aria-pressed=true]{border-color:var(--work);color:var(--work)}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* top band: sky */
+.top{background:linear-gradient(#0b1219,var(--sky));position:relative;overflow:hidden}
+.top .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:end}
+.yard{position:absolute;inset:auto 0 0 0;height:120px;width:100%;opacity:.9}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);font-size:14px;margin-bottom:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pill.running .dot{background:var(--work);animation:pulse 1.6s infinite}
+.pill.down .dot{background:var(--bad)}
+.pill.done .dot{background:var(--ok)}
+@keyframes pulse{50%{opacity:.3}}
+.lede{font-size:18px;max-width:34em;margin:12px 0 0}
+.start{background:rgba(23,33,44,.92);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:84px}
+.start label{display:block;font-weight:600;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 240px;min-height:44px;font-size:16px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#0c1218;color:var(--ink)}
+.checks{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:15px}
+.checks .ic{font-weight:700}
+.checks .pass{color:var(--ok)}.checks .fail{color:var(--bad)}.checks .todo{color:var(--muted)}
+.err{color:var(--bad);font-size:15px;margin-top:8px;min-height:1.2em}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:84px}
+.fig{background:var(--panel);padding:14px 16px}
+.fig b{display:block;font:600 30px/1.1 Outfit,Inter,sans-serif}
+.fig span{font-size:14px;color:var(--muted)}
+.fig.alert b{color:var(--bad)}
+.fig.good b{color:var(--ok)}
+
+.banner{display:none;border:1px solid var(--wait);background:rgba(138,180,255,.08);border-radius:12px;padding:12px 16px;margin-bottom:20px}
+.banner.show{display:block}
+
+/* agents */
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.agent{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start;transition:border-color .3s}
+.agent.working{border-color:var(--work);box-shadow:0 0 0 1px var(--work) inset}
+.agent.waiting{border-color:var(--wait)}
+.agent .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{font-size:13px;padding:2px 9px;border-radius:99px;background:#0c1218;color:var(--muted);white-space:nowrap}
+.working .chip{color:var(--work)}.waiting .chip{color:var(--wait)}.down .chip{color:var(--bad)}
+.agent p{margin:0;font-size:15px}
+.agent .job{font-size:13px;color:var(--muted)}
+.agent .when{font-size:13px;color:var(--muted)}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}
+.step{border-top:4px solid var(--line);padding-top:8px;font-size:14px}
+.step b{display:block;font-size:15px}
+.step.done{border-color:var(--ok)}.step.now{border-color:var(--work)}.step.fail{border-color:var(--bad)}
+.why{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--work);background:var(--panel);border-radius:0 10px 10px 0}
+@media(max-width:700px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* split: items + log */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:900px){.split,.top .wrap{grid-template-columns:minmax(0,1fr)}.start{margin-bottom:24px}.figs{margin-bottom:96px}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel)}
+.st{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--panel);white-space:nowrap}
+.st.merged{color:var(--ok)}.st.needs_you,.st.rejected{color:var(--bad)}.st.active{color:var(--work)}
+.file{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tools button{min-height:36px;padding:0 12px;font-size:14px}
+.log{background:#0a0f14;border:1px solid var(--line);border-radius:12px;height:460px;overflow:auto;padding:8px 0}
+.line{padding:6px 14px;border-left:3px solid transparent;font-size:14px}
+.line .t{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:8px}
+.line .a{font-weight:600;margin-right:6px}
+.line.raw{font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.line.bad{border-left-color:var(--bad)}.line.good{border-left-color:var(--ok)}.line.sys{border-left-color:var(--wait)}
+
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:640px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.hist{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.hist li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;font-size:14px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:0}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line)}
+/* flow graph and charts */
+.viz{--s1:#338ced;--s2:#e76624;--s3:#00a888}
+.flowwrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#flow{display:block;width:100%;min-width:680px;height:300px}
+#flow text{fill:var(--ink);font-family:Inter,system-ui,sans-serif}
+#flow .cnt{font-size:13px;fill:var(--muted)}
+#flow .elab{font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#cOut{grid-column:1/-1}
+@media(max-width:700px){.charts{grid-template-columns:minmax(0,1fr)}}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.chart svg{display:block;width:100%;height:190px;touch-action:none}
+.chart svg text{fill:var(--muted);font:12px Inter,system-ui,sans-serif}
+.chart svg text.end{fill:var(--ink);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:4px 0 6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tip{position:absolute;pointer-events:none;background:#0a0f14;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;display:none;white-space:nowrap;z-index:2}
+.sync{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:0 0 14px;font-size:15px}
+.gate{display:inline-flex;gap:6px;align-items:center;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--ok)}
+details summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top:14px;min-height:32px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="band top">
+  <svg class="yard" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="880" cy="30" r="20" fill="#e9eef2" opacity=".85"/>
+    <path d="M0 96 Q300 78 600 92 T1200 86 V120 H0Z" fill="#141f29"/>
+    <g id="stones"></g>
+    <path d="M0 108 Q400 96 800 106 T1200 102 V120 H0Z" fill="#0e141b"/>
+  </svg>
+  <div class="wrap">
+    <div>
+      <div id="pill" class="pill"><span class="dot"></span><span id="pillText">Waiting for a fork link</span></div>
+      <h1>Graveyard Shift</h1>
+      <p class="lede">Paste the link to your fork. Overnight, the crew fixes the SonarQube issues your policy allows, and merges a fix only after SonarQube passes its pull request.</p>
+      <p class="note">Prototype with sample data. Nothing here talks to GitHub or SonarQube.</p>
+    </div>
+    <div>
+      <form id="startForm" class="start" novalidate>
+        <label for="forkUrl">Your fork on GitHub</label>
+        <div class="row">
+          <input id="forkUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://github.com/you/tabulator">
+          <button id="startBtn" class="primary" type="submit">Start the night</button>
+        </div>
+        <div id="err" class="err" role="alert"></div>
+        <ul id="checks" class="checks" aria-live="polite"></ul>
+        <p class="note" style="margin:12px 0 0"><button type="button" id="sampleBtn" style="min-height:32px;padding:0 10px;font-size:13px">Use a sample fork</button> Once it starts, nobody touches it until morning: the hackathon counts only unattended runs.</p>
+      </form>
+      <div id="figs" class="figs" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div id="banner" class="banner" role="status"></div>
+    <h2>The crew right now</h2>
+    <div id="agents" class="agents"></div>
+  </div>
+</section>
+
+<section class="band viz" style="padding-top:0">
+  <div class="wrap">
+    <h2>How the work is flowing</h2>
+    <p class="note" style="margin:-6px 0 10px">Each box is an agent. Each line shows how many issues went that way tonight, and grows thicker as more do. A dot travels along a line when it happens. Hover over a box to see what that agent does.</p>
+    <div class="flowwrap"><svg id="flow" role="img" aria-label="Agent flow: how many issues passed between each pair of agents tonight"></svg></div>
+
+    <h2 style="margin-top:32px">The night so far, checked against SonarQube</h2>
+    <div class="sync" id="sync"><span class="muted">Not synced with SonarQube yet. The first sync happens when the night starts.</span></div>
+    <div class="charts">
+      <div class="chart" id="cOut">
+        <h3>Issues finished tonight</h3>
+        <div class="legend"><span><i style="background:var(--s1)"></i>Merged</span><span><i style="background:var(--s2)"></i>Skipped</span><span><i style="background:var(--s3)"></i>Needs you</span></div>
+        <svg aria-label="Issues finished over the night"></svg><div class="tip"></div>
+      </div>
+      <div class="chart" id="cOpen">
+        <h3>Open issues on your fork</h3>
+        <div class="legend"><span>From SonarQube, main branch</span></div>
+        <svg aria-label="Open SonarQube issues over the night"></svg><div class="tip"></div>
+      </div>
+      <div class="chart" id="cCov">
+        <h3>Test coverage on your fork</h3>
+        <div class="legend"><span>From SonarQube, main branch</span></div>
+        <svg aria-label="SonarQube coverage over the night"></svg><div class="tip"></div>
+      </div>
+    </div>
+    <details><summary>Show these numbers as a table</summary>
+      <div class="scroll"><table><thead><tr><th>Time</th><th>Merged</th><th>Skipped</th><th>Needs you</th><th>Open issues</th><th>Coverage</th></tr></thead><tbody id="numTable"></tbody></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2 id="curTitle">Current issue</h2>
+    <p id="curMsg" class="muted" style="margin:0">No issue yet. The Scout starts by asking SonarQube what is open on your fork.</p>
+    <div id="pipe" class="pipe"></div>
+    <p id="why" class="why" hidden></p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap split">
+    <div>
+      <h2>Every issue tonight</h2>
+      <p class="note" style="margin:-6px 0 10px">Select a row to see its full history and why each decision was made.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Issue</th><th>Lane</th><th>State</th><th>Tries</th></tr></thead>
+          <tbody id="items"><tr><td colspan="4" class="muted">The list fills in when the Scout reports.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Live log</h2>
+      <div class="tools" role="toolbar" aria-label="Log view">
+        <button id="viewPlain" aria-pressed="true">Plain words</button>
+        <button id="viewRaw" aria-pressed="false">Raw log</button>
+        <button id="follow" aria-pressed="true">Follow new lines</button>
+        <button id="download">Download</button>
+      </div>
+      <div class="tools" id="filters" role="toolbar" aria-label="Filter by agent"></div>
+      <div id="log" class="log" aria-live="off"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap row" style="justify-content:space-between;align-items:center">
+    <p class="note" style="margin:0">Prototype speed: a whole night in about three minutes. The real dashboard reads <code>runs/&lt;night&gt;/events.jsonl</code> and <code>state/ledger.json</code> as the crew writes them.</p>
+    <div class="row" role="toolbar" aria-label="Playback speed">
+      <button id="pause" disabled>Pause</button>
+      <button class="spd" data-s="1" aria-pressed="true">1×</button>
+      <button class="spd" data-s="4" aria-pressed="false">4×</button>
+      <button class="spd" data-s="15" aria-pressed="false">15×</button>
+    </div>
+  </div>
+</footer>
+
+<dialog id="drawer" aria-labelledby="dTitle">
+  <div class="row" style="justify-content:space-between;align-items:start">
+    <h3 id="dTitle"></h3>
+    <button id="dClose" aria-label="Close">Close</button>
+  </div>
+  <p id="dMsg" class="muted"></p>
+  <dl id="dFacts"></dl>
+  <h3 style="margin-top:16px">History</h3>
+  <ul id="dHist" class="hist"></ul>
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const AGENTS = [
+  {id:'NIGHT', name:'Night Manager', job:'Runs the night: clock, budget, restarts'},
+  {id:'SCOUT', name:'Scout', job:'Asks SonarQube what is open'},
+  {id:'TRIAGE', name:'Triage', job:'Decides if an issue is safe to fix'},
+  {id:'FIXER', name:'Fixer', job:'Has Tirion write the change'},
+  {id:'REVIEWER', name:'Reviewer', job:'Checks size, tests and format'},
+  {id:'GATE', name:'Gatekeeper', job:'Opens the PR, merges on a green gate'},
+  {id:'REPORTER', name:'Reporter', job:'Writes the Morning Report'}
+];
+const NAMES = Object.fromEntries(AGENTS.map(a => [a.id, a.name]));
+NAMES.SONAR = 'SonarQube sync';
+const STEPS = ['Scout','Triage','Fixer','Reviewer','Gatekeeper','Merged'];
+
+// Sample issues for a fork of a JavaScript table library.
+const ISSUES = [
+  {id:'AZ-1481a', rule:'S1481', file:'src/js/core/RowManager.js', line:212, msg:'Remove the unused local variable "rowIndex".', plan:'merge'},
+  {id:'AZ-1128a', rule:'S1128', file:'src/js/modules/Export/Export.js', line:3, msg:'Remove this unused import of "Helpers".', plan:'merge'},
+  {id:'AZ-1854a', rule:'S1854', file:'src/js/modules/Sort/Sort.js', line:88, msg:'Remove this useless assignment to "dir".', plan:'gatefail'},
+  {id:'AZ-3504a', rule:'S3504', file:'scripts/release.js', line:5, msg:'Use let or const instead of var.', plan:'reject', reason:'scripts/release.js is on the never-touch list in policy.yaml, so the crew leaves it alone.'},
+  {id:'AZ-1126a', rule:'S1126', file:'src/js/modules/Filter/Filter.js', line:140, msg:'Return the boolean expression directly.', plan:'crash'},
+  {id:'AZ-1854b', rule:'S1854', file:'src/js/core/ColumnManager.js', line:410, msg:'Remove this useless assignment to "width".', plan:'modelno', reason:'Gemma 4 judged it unsafe: the assignment calls a getter that may have side effects. Reported for a human instead.'},
+  {id:'AZ-1488a', rule:'S1488', file:'src/js/modules/Edit/Edit.js', line:301, msg:'Return this expression instead of assigning it to "value".', plan:'needs', reason:'Tests failed twice: Edit.spec.js checks an error message that names the old variable.'},
+  {id:'AZ-1481b', rule:'S1481', file:'src/js/modules/Format/Format.js', line:57, msg:'Remove the unused local variable "opts".', plan:'merge'},
+  {id:'cov:Clipboard.js', lane:'coverage', file:'src/js/modules/Clipboard/Clipboard.js', msg:'Least-covered file (41%). Write tests only, no product code.', plan:'cov'}
+];
+
+let sess = 0x7a31;
+const session = () => 'sess_' + (sess += 0x1d3f).toString(16).padStart(6, '0') + 'c2e9';
+let pr = 11;
+
+// Build the night's sample events. t is minutes after 23:00.
+function buildNight(fork) {
+  const ev = [];
+  let t = 0;
+  const add = (dt, agent, kind, item, say, raw, tone, data) => { t += dt; ev.push({t, agent, kind, item, say, raw, tone, data}); };
+  let open = 37, cov = 71.4;
+  const sync = (dt, why) => add(dt, 'SONAR', 'SONAR', null, `${why} SonarQube says main has ${open} open issues and ${cov.toFixed(1)}% coverage. Quality gate: passed.`, `SONAR branch=main open_issues=${open} coverage=${cov.toFixed(1)} gate=OK`, 'sys', {open, cov});
+  add(0, 'NIGHT', 'RUN START', null, 'The night has started. Nobody touches the crew from here until morning.', `RUN START human_input=disabled model=ollama:gemma4:latest tirion=0.5.0.983 target=${fork}`, 'sys');
+  add(1, 'SCOUT', 'SCOUT', null, 'Asking SonarQube which issues are open on your fork.', 'SCOUT request api/issues/search statuses=OPEN');
+  add(1, 'SCOUT', 'SCOUT', null, 'SonarQube lists 37 open issues. 8 use rules the policy allows, and 1 file is badly covered. 9 go in the queue.', 'SCOUT found=37 allowed=8 coverage_files=1 queued=9', 'good');
+  sync(0, 'First sync.');
+  for (const it of ISSUES) {
+    const k = it.lane === 'coverage' ? it.id : `${it.rule}@${it.file.split('/').pop()}`;
+    add(1, 'TRIAGE', 'TRIAGE', it.id, `Looking at ${k}: is it on the allowed list, under the severity limit, outside never-touch files?`, `TRIAGE ${k} policy_check`);
+    if (it.plan === 'reject') { add(0.5, 'TRIAGE', 'TRIAGE', it.id, `Skipped. ${it.reason}`, `TRIAGE ${k} verdict=rejected reason=never_touch`, 'bad'); continue; }
+    if (it.plan === 'modelno') { add(1, 'TRIAGE', 'TRIAGE', it.id, `Skipped. ${it.reason}`, `TRIAGE ${k} verdict=rejected reason=model_unsafe model=gemma4`, 'bad'); continue; }
+    add(0.5, 'TRIAGE', 'TRIAGE', it.id, it.lane === 'coverage' ? 'Approved for the coverage lane: tests only, product code stays as it is.' : 'Approved. The policy allows this rule, and Gemma 4 calls it a safe, local change.', `TRIAGE ${k} verdict=approved`, 'good');
+    const tries = it.plan === 'needs' ? 2 : 1;
+    for (let a = 1; a <= tries; a++) {
+      const s = session();
+      add(1, 'FIXER', 'FIXER', it.id, `Tirion is writing the change${a > 1 ? ' (second try, with the test failure as a hint)' : ''}.`, `FIXER ${k} tirion start attempt=${a}`);
+      if (it.plan === 'crash' && a === 1) {
+        add(2, 'NIGHT', 'KILLED', it.id, 'The crew was killed in the middle of a fix (the pull-the-plug test).', 'PROCESS EXIT signal=SIGKILL', 'bad');
+        const fin = ISSUES.indexOf(it);
+        add(0.3, 'NIGHT', 'RESTART', it.id, `Docker restarted the crew by itself. It reloaded its checkpoints: 1 unfinished step will run again, ${fin} finished issues are skipped, nothing is done twice.`, `RESTART n=1 RESUME replayed=1 skipped_finished=${fin}`, 'sys');
+        add(0.5, 'FIXER', 'FIXER', it.id, 'Picking up the interrupted fix from its checkpoint. Tirion starts this step again.', `FIXER ${k} tirion start attempt=1 replay=true`);
+      }
+      const lines = it.lane === 'coverage' ? '+64 lines in 1 new test file' : '-1 line in 1 file';
+      if (it.plan === 'needs') {
+        add(3, 'FIXER', 'FIXER', it.id, `Tirion finished: ${lines}.`, `FIXER ${k} tirion exit=0 cost=$0.00 session=${s}`);
+        add(1, 'REVIEWER', 'REVIEWER', it.id, 'Tests failed: Edit.spec.js expects the old variable name in an error message.', `REVIEWER ${k} tests=fail failing=1`, 'bad');
+        if (a === 2) add(0.5, 'NIGHT', 'NEEDS YOU', it.id, `Handed to you after 2 tries. ${it.reason}`, `ITEM ${k} state=needs_you attempts=2`, 'bad');
+        continue;
+      }
+      add(it.lane === 'coverage' ? 5 : 2, 'FIXER', 'FIXER', it.id, `Tirion finished: ${lines}, tests pass. Cost $0.00 on the local model.`, `FIXER ${k} tirion exit=0 files=1 cost=$0.00 session=${s}`, 'good');
+      add(1, 'REVIEWER', 'REVIEWER', it.id, 'Change is within limits (40 lines, 3 files), the formatter left it unchanged, and all 214 tests pass.', `REVIEWER ${k} lines=${it.lane === 'coverage' ? 64 : 1} files=1 format=clean tests=pass verdict=approved`, 'good');
+      const n = ++pr;
+      add(1, 'GATE', 'GATE', it.id, `Pushed a branch and opened pull request #${n} on your fork.`, `GATE ${k} branch=gs/${it.id} pr=#${n}`);
+      add(0.5, 'GATE', 'GATE WAIT', it.id, 'Waiting for SonarQube to analyse the pull request.', `GATE ${k} pr=#${n} gate=pending`);
+      if (it.plan === 'gatefail') {
+        add(4, 'GATE', 'GATE', it.id, 'SonarQube said no: the change left a new issue (an unused parameter). Back to the Fixer with that finding.', `GATE ${k} pr=#${n} gate=ERROR new_issues=1 rule=S1172`, 'bad');
+        add(1, 'FIXER', 'FIXER', it.id, 'Tirion is fixing the new issue SonarQube found (second try).', `FIXER ${k} tirion start attempt=2`);
+        add(2, 'FIXER', 'FIXER', it.id, 'Tirion finished the second try, tests pass.', `FIXER ${k} tirion exit=0 cost=$0.00 session=${session()}`, 'good');
+        add(1, 'GATE', 'GATE WAIT', it.id, `Updated pull request #${n}. Waiting for SonarQube again.`, `GATE ${k} pr=#${n} gate=pending`);
+      }
+      add(4, 'GATE', 'MERGED', it.id, `SonarQube passed it: no new issues, new code fully covered. Merged pull request #${n}.`, `GATE ${k} pr=#${n} gate=OK merged=true`, 'good');
+      if (it.lane === 'coverage') cov += 1.3; else open -= 1;
+      sync(2, `Re-synced after merging #${n}.`);
+      it.pr = n;
+    }
+    if (ev.length % 3 === 0) add(0, 'NIGHT', 'HEARTBEAT', null, 'Still running. Queue, spend and clock checked.', 'HEARTBEAT ok', 'sys');
+  }
+  add(2, 'NIGHT', 'IDLE', null, 'The queue is empty. The crew stays on duty until 05:30: a heartbeat every 5 minutes, and a fresh Scout every 2 hours.', 'IDLE queue=0 next_scout=+2h', 'sys');
+  for (let h = 1; h <= 3; h++) {
+    add(55, 'NIGHT', 'HEARTBEAT', null, 'Still on duty. Queue empty, spend and clock checked.', 'HEARTBEAT queue=0 in_flight=0', 'sys');
+    sync(1, 'Routine sync.');
+    if (h % 2 === 0) add(5, 'SCOUT', 'SCOUT', null, `Asking SonarQube again in case anything new appeared. ${open} issues are open, and none of them match the policy.`, `SCOUT found=${open} allowed=0 queued=0`);
+  }
+  add(390 - t, 'NIGHT', 'NIGHT', null, 'It is 05:30, the stop time. No new work starts; writing the report.', 'STOP reason=clock at=05:30', 'sys');
+  add(1, 'REPORTER', 'REPORTER', null, 'Writing the Morning Report from the ledger: every number comes from a log line or a pull request.', 'REPORTER write runs/2026-12-21-night/morning-report.html');
+  add(1, 'REPORTER', 'REPORTER', null, 'Morning Report ready: 6 merged, 2 skipped, 1 needs you.', 'REPORTER done merged=6 rejected=2 needs_you=1', 'good');
+  add(0, 'NIGHT', 'RUN END', null, 'The night is over. Read the Morning Report with your coffee.', 'RUN END human_inputs=0 restarts=1', 'sys');
+  return ev;
+}
+
+// ---------- state ----------
+let events = [], shown = [], idx = 0, timer = null, speed = 1, paused = false;
+let view = 'plain', follow = true, filter = 'ALL', running = false;
+const items = new Map();
+const agentState = Object.fromEntries(AGENTS.map(a => [a.id, {state:'idle', say:'Not started.', t:null}]));
+let cur = null, killed = false, restarts = 0;
+
+const clock = t => { const m = Math.round(23 * 60 + t) % (24 * 60); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const left = t => { const m = 6.5 * 60 - t; return m <= 0 ? '0h 00m' : `${Math.floor(m / 60)}h ${String(Math.round(m % 60)).padStart(2, '0')}m`; };
+
+// ---------- graveyard ----------
+function drawStones() {
+  const done = [...items.values()].filter(i => ['merged'].includes(i.state)).length;
+  const total = Math.max(items.size, 9);
+  let s = '';
+  for (let i = 0; i < total; i++) {
+    const x = 270 + i * (640 / total), h = 26 + (i * 7) % 14;
+    const cleared = i < done;
+    s += `<path d="M${x} 104 v-${h} q0 -14 14 -14 q14 0 14 14 v${h}z" fill="${cleared ? '#273442' : '#5c6f80'}" opacity="${cleared ? .45 : .95}"/>`;
+    if (cleared) s += `<path d="M${x + 8} 86 l6 6 l10 -12" stroke="#4cc38a" stroke-width="3" fill="none"/>`;
+  }
+  $('#stones').innerHTML = s;
+}
+
+// ---------- render ----------
+function renderAgents() {
+  $('#agents').innerHTML = AGENTS.map(a => {
+    const s = agentState[a.id];
+    const label = {idle:'Idle', working:'Working', waiting:'Waiting', done:'Done', down:'Restarting'}[s.state];
+    return `<article class="agent ${s.state}">
+      <div class="head"><h3>${esc(a.name)}</h3><span class="chip">${label}</span></div>
+      <span class="job">${esc(a.job)}</span>
+      <p>${esc(s.say)}</p>
+      <span class="when">${s.t == null ? '' : 'Last update ' + clock(s.t)}</span>
+    </article>`;
+  }).join('');
+}
+
+function renderFigs(t) {
+  const v = [...items.values()];
+  const c = st => v.filter(i => i.state === st).length;
+  const active = v.filter(i => !['merged', 'rejected', 'needs_you', 'queued'].includes(i.state)).length;
+  const figs = [
+    ['Time left', left(t), ''],
+    ['Merged', c('merged'), 'good'],
+    ['In progress', active, ''],
+    ['Needs you', c('needs_you'), c('needs_you') ? 'alert' : ''],
+    ['Spent of $12', '$0.00', ''],
+    ['Restarts', restarts, '']
+  ];
+  $('#figs').innerHTML = figs.map(([k, n, cls]) => `<div class="fig ${cls}"><b>${esc(n)}</b><span>${esc(k)}</span></div>`).join('');
+}
+
+const STATE_STEP = {queued:0, triaged:1, triage:1, rejected:1, fixing:2, reviewing:3, pr_open:4, gate_wait:4, merged:5, needs_you:3};
+const STATE_NAME = {queued:'Queued', triage:'Triage', triaged:'Approved', rejected:'Skipped', fixing:'Fixing', reviewing:'Reviewing', pr_open:'PR open', gate_wait:'Gate check', merged:'Merged', needs_you:'Needs you'};
+
+function renderCurrent() {
+  if (!cur) return;
+  const it = items.get(cur);
+  const k = it.lane === 'coverage' ? 'Coverage: ' + it.file.split('/').pop() : `${it.rule} in ${it.file.split('/').pop()}`;
+  $('#curTitle').textContent = 'Current issue: ' + k;
+  $('#curMsg').textContent = it.msg + (it.line ? ` (line ${it.line})` : '');
+  const at = STATE_STEP[it.state] ?? 0;
+  const bad = ['rejected', 'needs_you'].includes(it.state);
+  $('#pipe').innerHTML = STEPS.map((s, i) => {
+    const cls = i < at ? 'done' : i === at ? (bad ? 'fail' : it.state === 'merged' ? 'done' : 'now') : '';
+    return `<div class="step ${cls}"><b>${s}</b>${i < at ? 'Done' : i === at ? esc(STATE_NAME[it.state] || '') : ''}</div>`;
+  }).join('');
+  const last = it.hist[it.hist.length - 1];
+  $('#why').hidden = !last;
+  if (last) $('#why').textContent = 'Why: ' + last.say;
+}
+
+function renderItems() {
+  const v = [...items.values()];
+  $('#items').innerHTML = v.map(it => {
+    const cls = ['merged', 'needs_you', 'rejected'].includes(it.state) ? it.state : it.state === 'queued' ? '' : 'active';
+    const name = it.lane === 'coverage' ? 'Tests for ' + it.file.split('/').pop() : it.rule;
+    return `<tr tabindex="0" data-id="${esc(it.id)}"><td><b>${esc(name)}</b><div class="file">${esc(it.file)}</div></td><td>${it.lane === 'coverage' ? 'Coverage' : 'Fix'}</td><td><span class="st ${cls}">${esc(STATE_NAME[it.state])}</span></td><td>${it.tries}</td></tr>`;
+  }).join('');
+  drawStones();
+}
+
+function lineHtml(e) {
+  return view === 'raw'
+    ? `<div class="line raw ${e.tone || ''}">${esc(rawLine(e))}</div>`
+    : `<div class="line ${e.tone || ''}"><span class="t">${clock(e.t)}</span><span class="a">${esc(NAMES[e.agent])}</span>${esc(e.say)}</div>`;
+}
+const rawLine = e => `2026-12-${e.t + 23 * 60 >= 24 * 60 ? 21 : 20}T${clock(e.t)}:00+05:30 ${e.agent.padEnd(8)} ${e.raw}`;
+
+function renderLog() {
+  const box = $('#log');
+  box.innerHTML = shown.filter(e => filter === 'ALL' || e.agent === filter).map(lineHtml).join('');
+  if (follow) box.scrollTop = box.scrollHeight;
+}
+
+function appendLog(e) {
+  if (filter !== 'ALL' && e.agent !== filter) return;
+  const box = $('#log');
+  box.insertAdjacentHTML('beforeend', lineHtml(e));
+  if (follow) box.scrollTop = box.scrollHeight;
+}
+
+// ---------- apply one event ----------
+function apply(e) {
+  shown.push(e);
+  nowT = e.t;
+  if (e.kind === 'SONAR') {
+    sonarHist.push({t:e.t, open:e.data.open, cov:e.data.cov});
+    lastSync = e.t;
+    record(e.t); renderSync(); drawCharts(); renderFigs(e.t); appendLog(e);
+    return;
+  }
+  const pulses = [];
+  const r0 = e.raw;
+  if (e.kind === 'SCOUT' && r0.includes('queued=9')) flow.found = 9;
+  if (e.kind === 'TRIAGE' && r0.includes('verdict=')) { flow.triaged++; pulses.push('sc-tr'); if (r0.includes('rejected')) { flow.skip++; pulses.push('tr-sk'); } else { flow.approved++; pulses.push('tr-fx'); } }
+  if (e.kind === 'FIXER' && r0.includes('exit=0')) { flow.fixed++; pulses.push('fx-rv'); }
+  if (e.kind === 'REVIEWER' && r0.includes('verdict=approved')) { flow.toGate++; pulses.push('rv-gt'); }
+  if (e.kind === 'REVIEWER' && r0.includes('tests=fail')) { flow.revFail++; pulses.push('rv-fx'); }
+  if (e.kind === 'NEEDS YOU') { flow.needs++; pulses.push('rv-ny'); }
+  if (e.kind === 'GATE' && r0.includes('gate=ERROR')) { flow.gateFail++; pulses.push('gt-fx'); }
+  if (e.kind === 'MERGED') { flow.merged++; pulses.push('gt-mg'); }
+  for (const a of AGENTS) {
+    const s = agentState[a.id];
+    if (a.id !== e.agent && s.state === 'working') s.state = 'idle';
+  }
+  const s = agentState[e.agent];
+  s.say = e.say; s.t = e.t;
+  s.state = e.kind === 'GATE WAIT' ? 'waiting' : e.kind === 'KILLED' ? 'down' : e.kind === 'RUN END' ? 'done' : 'working';
+  if (e.kind === 'KILLED') {
+    killed = true;
+    for (const a of AGENTS) if (a.id !== 'NIGHT') agentState[a.id].state = 'idle';
+    setPill('down', 'Crew killed, restarting');
+  }
+  if (e.kind === 'RESTART') {
+    restarts++; killed = false; setPill('running', 'Running');
+    const b = $('#banner'); b.classList.add('show');
+    b.textContent = `Restarted at ${clock(e.t)}. ${e.say}`;
+  }
+  if (e.kind === 'SCOUT' && e.raw.includes('queued=9')) {
+    for (const it of ISSUES) items.set(it.id, {...it, lane: it.lane || 'fix', state:'queued', tries:0, hist:[]});
+  }
+  if (e.item) {
+    const it = items.get(e.item);
+    cur = e.item;
+    it.hist.push({t:e.t, say:e.say});
+    const r = e.raw;
+    if (e.kind === 'TRIAGE') it.state = r.includes('rejected') ? 'rejected' : r.includes('approved') ? 'triaged' : 'triage';
+    if (e.kind === 'FIXER' && r.includes('start') && !r.includes('replay')) { it.state = 'fixing'; it.tries++; }
+    if (e.kind === 'FIXER' && r.includes('session=')) it.sessions = [...(it.sessions || []), r.split('session=')[1]];
+    if (e.kind === 'REVIEWER') it.state = 'reviewing';
+    if (e.kind === 'GATE') { it.state = 'pr_open'; const m = r.match(/pr=#(\d+)/); if (m) it.pr = m[1]; if (r.includes('gate=ERROR')) it.gateFails = (it.gateFails || 0) + 1; }
+    if (e.kind === 'GATE WAIT') it.state = 'gate_wait';
+    if (e.kind === 'MERGED') it.state = 'merged';
+    if (e.kind === 'NEEDS YOU') it.state = 'needs_you';
+  }
+  if (e.kind === 'RUN END') {
+    running = false;
+    for (const a of AGENTS) if (agentState[a.id].state !== 'done') agentState[a.id].state = 'idle';
+    agentState.REPORTER.state = 'done';
+    setPill('done', 'Night finished: report ready');
+    $('#pause').disabled = true;
+  }
+  renderAgents(); renderFigs(e.t); renderItems(); renderCurrent(); appendLog(e);
+  record(e.t); drawFlow(); pulses.forEach(pulse); drawCharts(); renderSync();
+}
+
+function setPill(cls, text) { $('#pill').className = 'pill ' + cls; $('#pillText').textContent = text; }
+
+function tick() {
+  if (paused || idx >= events.length) return;
+  apply(events[idx++]);
+  timer = setTimeout(tick, Math.max(120, 1300 / speed));
+}
+
+// ---------- flow graph ----------
+let nowT = 0, lastSync = null;
+const flow = {found:0, triaged:0, skip:0, approved:0, fixed:0, toGate:0, revFail:0, needs:0, gateFail:0, merged:0};
+const NODES = [
+  {id:'scout', name:'Scout', x:.07, y:.42, agent:'SCOUT', n:() => flow.found, unit:'found', tip:'Asks SonarQube which issues are open on your fork.'},
+  {id:'triage', name:'Triage', x:.245, y:.42, agent:'TRIAGE', n:() => flow.triaged, unit:'checked', tip:'Checks policy.yaml, then asks Gemma 4 whether the fix is safe.'},
+  {id:'fixer', name:'Fixer', x:.42, y:.42, agent:'FIXER', n:() => flow.fixed, unit:'changes', tip:'Hands the issue to Tirion, which edits the code and runs the tests.'},
+  {id:'rev', name:'Reviewer', x:.595, y:.42, agent:'REVIEWER', n:() => flow.toGate + flow.revFail, unit:'reviews', tip:'Checks the size limits, the formatting and the tests.'},
+  {id:'gate', name:'Gatekeeper', x:.77, y:.42, agent:'GATE', n:() => flow.merged + flow.gateFail, unit:'gate checks', tip:'Opens a pull request and merges only when SonarQube passes it.'},
+  {id:'merged', name:'Merged', x:.925, y:.42, end:'ok', n:() => flow.merged, unit:'on main', tip:'Fixes now on the main branch of your fork.'},
+  {id:'skip', name:'Skipped', x:.245, y:.84, end:'bad', n:() => flow.skip, unit:'with reasons', tip:'Not allowed or not safe. The report lists each one with its reason.'},
+  {id:'needs', name:'Needs you', x:.595, y:.84, end:'bad', n:() => flow.needs, unit:'for a person', tip:'Failed twice, so it waits for a person in the morning.'}
+];
+const EDGES = [
+  {id:'sc-tr', a:'scout', b:'triage', n:() => flow.triaged},
+  {id:'tr-fx', a:'triage', b:'fixer', n:() => flow.approved},
+  {id:'tr-sk', a:'triage', b:'skip', n:() => flow.skip, to:'bad'},
+  {id:'fx-rv', a:'fixer', b:'rev', n:() => flow.fixed},
+  {id:'rv-gt', a:'rev', b:'gate', n:() => flow.toGate},
+  {id:'rv-ny', a:'rev', b:'needs', n:() => flow.needs, to:'bad'},
+  {id:'gt-mg', a:'gate', b:'merged', n:() => flow.merged, to:'ok'},
+  {id:'rv-fx', a:'rev', b:'fixer', n:() => Math.max(0, flow.revFail - flow.needs), loop:40, label:'tests failed, retry'},
+  {id:'gt-fx', a:'gate', b:'fixer', n:() => flow.gateFail, loop:100, label:'gate failed, retry'}
+];
+const EDGE_INK = {ok:'var(--ok)', bad:'var(--bad)'};
+
+function drawFlow() {
+  const svg = $('#flow');
+  const W = svg.clientWidth || 680, H = 300, bw = Math.min(110, W * .125), bh = 56;
+  const at = id => { const n = NODES.find(x => x.id === id); return {x:n.x * W, y:n.y * H}; };
+  const most = Math.max(1, flow.found);
+  let out = `<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6c8193"/></marker></defs>`;
+  for (const e of EDGES) {
+    const a = at(e.a), b = at(e.b), n = e.n();
+    let d, lx, ly;
+    if (e.loop) {
+      const top = a.y - bh / 2, lift = top - e.loop;
+      d = `M${a.x} ${top} C${a.x} ${lift} ${b.x} ${lift} ${b.x} ${top - 4}`;
+      lx = (a.x + b.x) / 2; ly = top - e.loop * .75 - 7;
+    } else if (Math.abs(a.y - b.y) < 1) {
+      d = `M${a.x + bw / 2} ${a.y} L${b.x - bw / 2 - 4} ${b.y}`;
+      lx = (a.x + b.x) / 2; ly = a.y - 10;
+    } else {
+      d = `M${a.x} ${a.y + bh / 2} L${b.x} ${b.y - bh / 2 - 4}`;
+      lx = a.x + 12; ly = (a.y + b.y) / 2 + 4;
+    }
+    const w = n ? 2 + 10 * n / most : 1.5;
+    const ink = n ? (EDGE_INK[e.to] || (e.loop ? 'var(--wait)' : '#6c8193')) : 'var(--line)';
+    out += `<path id="e-${e.id}" d="${d}" fill="none" stroke="${ink}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" ${n ? 'marker-end="url(#arr)"' : 'stroke-dasharray="4 5"'}/>`;
+    if (n) out += `<text class="elab" x="${lx}" y="${ly}" text-anchor="${Math.abs(a.y - b.y) < 1 || e.loop ? 'middle' : 'start'}">${n}${e.label ? ' · ' + e.label : ''}</text>`;
+  }
+  for (const n of NODES) {
+    const p = at(n.id), st = n.agent ? agentState[n.agent].state : '';
+    const stroke = n.end ? EDGE_INK[n.end] : st === 'working' ? 'var(--work)' : st === 'waiting' ? 'var(--wait)' : 'var(--line)';
+    out += `<g tabindex="0"><title>${esc(n.name + ': ' + n.tip)}</title>
+      <rect x="${p.x - bw / 2}" y="${p.y - bh / 2}" width="${bw}" height="${bh}" rx="12" fill="var(--bg)" stroke="${stroke}" stroke-width="${st === 'working' || st === 'waiting' || n.end ? 2 : 1}"/>
+      <text x="${p.x}" y="${p.y - 4}" text-anchor="middle" font-size="15" font-weight="600">${esc(n.name)}</text>
+      <text class="cnt" x="${p.x}" y="${p.y + 15}" text-anchor="middle">${n.n()} ${esc(n.unit)}</text></g>`;
+  }
+  svg.innerHTML = out;
+}
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function pulse(id) {
+  if (still.matches) return;
+  const path = document.getElementById('e-' + id); if (!path) return;
+  const len = path.getTotalLength(), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  dot.setAttribute('r', 6); dot.setAttribute('fill', 'var(--work)');
+  path.parentNode.appendChild(dot);
+  const t0 = performance.now(), dur = Math.max(250, 800 / Math.sqrt(speed));
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), pt = path.getPointAtLength(k * len);
+    dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+    if (k < 1 && dot.isConnected) requestAnimationFrame(step); else dot.remove();
+  };
+  requestAnimationFrame(step);
+}
+
+// ---------- charts ----------
+const sonarHist = [], outHist = [], nums = [];
+function record(t) {
+  const v = [...items.values()], c = st => v.filter(i => i.state === st).length;
+  const o = {t, merged:c('merged'), skipped:c('rejected'), needs:c('needs_you')};
+  const p = outHist[outHist.length - 1];
+  if (!p || p.merged !== o.merged || p.skipped !== o.skipped || p.needs !== o.needs) outHist.push(o);
+  const s = sonarHist[sonarHist.length - 1] || {};
+  const row = {...o, open:s.open, cov:s.cov};
+  const q = nums[nums.length - 1];
+  if (!q || ['merged', 'skipped', 'needs', 'open', 'cov'].some(k => q[k] !== row[k])) nums.push(row);
+}
+
+const valueAt = (pts, key, t) => { let v; for (const p of pts) { if (p.t <= t) v = p[key]; else break; } return v; };
+
+function lineChart(box, series, lo, hi, fmt) {
+  const svg = box.querySelector('svg'), tip = box.querySelector('.tip');
+  const W = svg.clientWidth || 300, H = 190, m = {l:50, r:series.length > 1 ? 92 : 56, t:12, b:24};
+  const x = t => m.l + t / 390 * (W - m.l - m.r);
+  const y = v => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b);
+  let out = '';
+  for (let i = 0; i <= 3; i++) {
+    const v = lo + (hi - lo) * i / 3, yy = y(v);
+    out += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${m.l - 6}" y="${yy + 4}" text-anchor="end">${esc(fmt(v))}</text>`;
+  }
+  const ticks = (W - m.l - m.r) > 220 ? [[0, '23:00'], [120, '01:00'], [240, '03:00'], [360, '05:00']] : [[0, '23:00'], [240, '03:00']];
+  for (const [tt, lab] of ticks) out += `<text x="${x(tt)}" y="${H - 6}" text-anchor="middle">${lab}</text>`;
+  const ends = [];
+  for (const s of series) {
+    if (!s.pts.length) continue;
+    let d = `M${x(s.pts[0].t)} ${y(s.pts[0][s.key])}`;
+    for (const p of s.pts.slice(1)) d += ` H${x(p.t)} V${y(p[s.key])}`;
+    const last = s.pts[s.pts.length - 1][s.key];
+    d += ` H${x(Math.max(nowT, s.pts[s.pts.length - 1].t))}`;
+    out += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
+    ends.push({y:y(last), text:(s.name ? s.name + ' ' : '') + fmt(last)});
+  }
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+  for (const e of ends) out += `<text class="end" x="${x(nowT) + 6}" y="${e.y + 4}">${esc(e.text)}</text>`;
+  out += `<line class="hair" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
+  svg.innerHTML = out;
+  svg.onpointermove = ev => {
+    if (!series[0].pts.length) return;
+    const r = svg.getBoundingClientRect(), px = ev.clientX - r.left;
+    const t = Math.max(0, Math.min(nowT, (px - m.l) / (W - m.l - m.r) * 390));
+    const hair = svg.querySelector('.hair');
+    hair.setAttribute('x1', x(t)); hair.setAttribute('x2', x(t)); hair.setAttribute('visibility', 'visible');
+    tip.textContent = '';
+    const head = document.createElement('b'); head.textContent = clock(t); tip.appendChild(head);
+    for (const s of series) { const v = valueAt(s.pts, s.key, t); if (v == null) continue; const d = document.createElement('div'); d.textContent = `${s.name || s.label}: ${fmt(v)}`; tip.appendChild(d); }
+    tip.style.display = 'block';
+    tip.style.left = Math.min(px + 12, r.width - tip.offsetWidth - 4) + 'px';
+    tip.style.top = '40px';
+  };
+  svg.onpointerleave = () => { tip.style.display = 'none'; const h = svg.querySelector('.hair'); if (h) h.setAttribute('visibility', 'hidden'); };
+}
+
+function drawCharts() {
+  const top = Math.max(4, ...outHist.map(o => Math.max(o.merged, o.skipped, o.needs)));
+  lineChart($('#cOut'), [
+    {name:'Merged', key:'merged', pts:outHist, color:'var(--s1)'},
+    {name:'Skipped', key:'skipped', pts:outHist, color:'var(--s2)'},
+    {name:'Needs you', key:'needs', pts:outHist, color:'var(--s3)'}
+  ], 0, Math.ceil(top / 3) * 3, v => String(Math.round(v)));
+  const opens = sonarHist.map(p => p.open), covs = sonarHist.map(p => p.cov);
+  const oHi = opens.length ? Math.ceil((Math.max(...opens) + 3) / 5) * 5 : 40;
+  lineChart($('#cOpen'), [{label:'Open issues', key:'open', pts:sonarHist, color:'var(--s1)'}], Math.max(0, oHi - 15), oHi, v => String(Math.round(v)));
+  const cLo = covs.length ? Math.floor(Math.min(...covs) - 2) : 60;
+  lineChart($('#cCov'), [{label:'Coverage', key:'cov', pts:sonarHist, color:'var(--s1)'}], cLo, cLo + 6, v => v.toFixed(1) + '%');
+  $('#numTable').innerHTML = nums.map(n => `<tr><td>${clock(n.t)}</td><td>${n.merged}</td><td>${n.skipped}</td><td>${n.needs}</td><td>${n.open ?? ''}</td><td>${n.cov == null ? '' : n.cov.toFixed(1) + '%'}</td></tr>`).join('');
+}
+
+function renderSync() {
+  if (lastSync == null) return;
+  const s = sonarHist[sonarHist.length - 1], first = sonarHist[0];
+  const box = $('#sync');
+  box.textContent = '';
+  const parts = [
+    ['muted', `Last synced with SonarQube at ${clock(lastSync)}, every 5 minutes`],
+    ['gate', '✓ Quality gate on main: passed'],
+    ['', `Pull request gates tonight: ${flow.merged} passed, ${flow.gateFail} failed`],
+    ['', `Open issues ${first.open} → ${s.open}, coverage ${first.cov.toFixed(1)}% → ${s.cov.toFixed(1)}%`]
+  ];
+  for (const [cls, text] of parts) { const sp = document.createElement('span'); if (cls) sp.className = cls; sp.textContent = text; box.appendChild(sp); }
+}
+
+const roFlow = new ResizeObserver(() => drawFlow()); roFlow.observe($('#flow'));
+const roCharts = new ResizeObserver(() => drawCharts()); roCharts.observe($('#cOut'));
+
+// ---------- start form ----------
+const RE = /^https:\/\/github\.com\/([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?\/?$/;
+const CHECKS = [
+  ['link', 'It is a GitHub repository link'],
+  ['fork', 'It is a fork, not the original project (the crew never works on someone else\'s repo)'],
+  ['push', 'The crew\'s GitHub token can push to it'],
+  ['sonar', 'SonarQube Cloud has a project for it'],
+  ['models', 'Ollama, Gemma 4 and Tirion answer']
+];
+function showChecks(state) {
+  $('#checks').innerHTML = CHECKS.map(([k, label]) => {
+    const s = state[k] || 'todo';
+    const ic = s === 'pass' ? '✓' : s === 'fail' ? '✗' : '·';
+    return `<li><span class="ic ${s}">${ic}</span><span>${esc(label)}</span></li>`;
+  }).join('');
+}
+showChecks({});
+
+$('#sampleBtn').onclick = () => { $('#forkUrl').value = 'https://github.com/your-name/tabulator'; $('#forkUrl').focus(); };
+
+$('#startForm').onsubmit = async ev => {
+  ev.preventDefault();
+  if (running) return;
+  const url = $('#forkUrl').value.trim();
+  $('#err').textContent = '';
+  const m = url.match(RE);
+  if (!m) { showChecks({link:'fail'}); $('#err').textContent = 'That is not a GitHub repository link. It should look like https://github.com/you/project'; return; }
+  $('#startBtn').disabled = true;
+  const st = {};
+  for (const [k] of CHECKS) { st[k] = 'pass'; showChecks(st); await new Promise(r => setTimeout(r, 350)); }
+  running = true;
+  setPill('running', 'Running');
+  $('#startForm').hidden = true;
+  $('#figs').hidden = false;
+  $('#pause').disabled = false;
+  events = buildNight(`${m[1]}/${m[2]}`);
+  tick();
+};
+
+// ---------- controls ----------
+for (const b of document.querySelectorAll('.spd')) b.onclick = () => {
+  speed = +b.dataset.s;
+  for (const x of document.querySelectorAll('.spd')) x.setAttribute('aria-pressed', x === b);
+};
+$('#pause').onclick = () => {
+  paused = !paused;
+  $('#pause').textContent = paused ? 'Resume' : 'Pause';
+  if (!paused) { clearTimeout(timer); tick(); }
+};
+$('#viewPlain').onclick = () => { view = 'plain'; $('#viewPlain').setAttribute('aria-pressed', true); $('#viewRaw').setAttribute('aria-pressed', false); renderLog(); };
+$('#viewRaw').onclick = () => { view = 'raw'; $('#viewRaw').setAttribute('aria-pressed', true); $('#viewPlain').setAttribute('aria-pressed', false); renderLog(); };
+$('#follow').onclick = () => { follow = !follow; $('#follow').setAttribute('aria-pressed', follow); if (follow) renderLog(); };
+$('#download').onclick = () => {
+  const blob = new Blob([shown.map(rawLine).join('\n') + '\n'], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'night-shift.log'; a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('#filters').innerHTML = [{id:'ALL', name:'All agents'}, ...AGENTS, {id:'SONAR', name:'SonarQube sync'}].map(a => `<button data-f="${a.id}" aria-pressed="${a.id === 'ALL'}">${esc(a.name)}</button>`).join('');
+$('#filters').onclick = ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  filter = b.dataset.f;
+  for (const x of $('#filters').children) x.setAttribute('aria-pressed', x === b);
+  renderLog();
+};
+
+// ---------- item drawer ----------
+function openItem(id) {
+  const it = items.get(id); if (!it) return;
+  $('#dTitle').textContent = it.lane === 'coverage' ? 'Tests for ' + it.file.split('/').pop() : `${it.rule}: ${it.msg}`;
+  $('#dMsg').textContent = it.lane === 'coverage' ? it.msg : `${it.file}${it.line ? ', line ' + it.line : ''}`;
+  const facts = [
+    ['State', STATE_NAME[it.state]],
+    ['Tries', it.tries],
+    ['Pull request', it.pr ? '#' + it.pr + ' on your fork' : 'none'],
+    ['SonarQube gate', it.state === 'merged' ? 'Passed' + (it.gateFails ? ` (failed ${it.gateFails} time first)` : '') : it.gateFails ? 'Failed' : 'Not run'],
+    ['Tirion sessions', (it.sessions || []).join(', ') || 'none'],
+    ['Why it ended here', it.reason || (it.state === 'merged' ? 'SonarQube passed the pull request.' : 'Still in progress.')]
+  ];
+  $('#dFacts').innerHTML = facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('#dHist').innerHTML = it.hist.map(h => `<li><span class="muted">${clock(h.t)}</span><span>${esc(h.say)}</span></li>`).join('') || '<li><span></span><span class="muted">Waiting in the queue.</span></li>';
+  $('#drawer').showModal();
+}
+$('#items').onclick = ev => { const r = ev.target.closest('tr[data-id]'); if (r) openItem(r.dataset.id); };
+$('#items').onkeydown = ev => { if (ev.key === 'Enter') { const r = ev.target.closest('tr[data-id]'); if (r) openItem(r.dataset.id); } };
+$('#dClose').onclick = () => $('#drawer').close();
+
+renderAgents(); drawStones();
+}
+</script>
+</body>
+</html>

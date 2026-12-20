@@ -17,7 +17,10 @@ must be readable, continuous and honest.
   (`ghp_`, `github_pat_`), a SonarQube token (`squ_`, `sqp_`) or a Bearer header,
   with `[REDACTED]`.
 - `src/log/logger.ts`: `createRunLogger({ dir, tz, secrets, now })` with
-  `event(kind, fields)`. Each call appends:
+  `event(kind, fields)`. `fields` always has `agent` (NIGHT, SCOUT, TRIAGE,
+  FIXER, REVIEWER, GATE, REPORTER) and `say`, one plain sentence a person can
+  read without knowing the code (the dashboard in step 13 shows it), plus `item`
+  when the event is about one issue. Each call appends:
   - one readable line to `night-shift.log`:
     `2026-12-20T23:41:07+05:30 FIXER    S1481@src/js/row.js  tirion exit=0 cost=$0.06 session=abc123`
     (kind padded to a fixed width, then the key facts);

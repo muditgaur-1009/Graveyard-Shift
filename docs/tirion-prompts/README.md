@@ -33,6 +33,10 @@ says so.
 | 10 | Reporter (Morning Report) | Shruti | Sun |
 | 11 | Plug test | Shruti | Sun |
 | 12 | Chaos, preflight, fork setup | Shruti | Sun |
+| 13 | Dashboard (paste a fork, watch live) | Shruti | Mon |
+
+Step 13 needs 01, 02, 09 and 10. Its design is fixed by
+`docs/design/dashboard-prototype.html`: open it in a browser to see it work.
 
 Steps 01 to 04 are a chain. 05 and 06 only need 01 and 02, so Shruti can start
 them as soon as 02 is merged.

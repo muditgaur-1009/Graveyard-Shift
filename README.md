@@ -75,6 +75,13 @@ Ollama, installs packages, builds the crew image and runs the health check. Then
    ```
    Watch it with `npm run logs`.
 
+   _Coming with build step 13:_ `docker compose up -d` also starts a dashboard
+   at http://localhost:4000. Paste your fork's link there to start the night,
+   then watch each agent live, follow every issue with the reason for each
+   decision, and read or download the log. Try the design now: open
+   [`docs/design/dashboard-prototype.html`](docs/design/dashboard-prototype.html)
+   in a browser (sample data).
+
 On Linux, or without Ollama installed, run Ollama in Docker as well:
 `docker compose --profile ollama up -d`, with `CREW_OLLAMA_HOST=http://ollama:11434`
 in `.env`.

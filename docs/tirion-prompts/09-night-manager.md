@@ -16,9 +16,12 @@ Docker restarts it (`restart: unless-stopped`); it must pick up where it left of
 ## Loop
 - Heartbeat every 5 minutes, idle or not (`setInterval`, unref'd).
 - Pick the next item: fix lane first, coverage lane when the fix lane is empty.
-- Stop taking new items when spend reaches `NIGHT_BUDGET_USD`, or the local time
-  passes `NIGHT_STOP_AT`, or the queue is empty after a re-scout. Then run the
-  Reporter (step 10), log `RUN END ...`, write `summary.json`, and exit 0.
+- Stop taking new items when spend reaches `NIGHT_BUDGET_USD` or the local time
+  passes `NIGHT_STOP_AT`. Then run the Reporter (step 10), log `RUN END ...`,
+  write `summary.json`, and exit 0.
+- An empty queue does not end the night: the hackathon needs 6 unattended
+  hours. Log `IDLE queue=0`, keep the heartbeat, run Scout again every 2 hours,
+  and stop only at `NIGHT_STOP_AT` or the budget.
 - After a clean RUN END, a restart by Docker must do nothing but log
   `ALREADY DONE` and sleep (so the restart policy does not loop).
 - SIGTERM: finish the current step's write, log `STOP signal=SIGTERM`, exit.
