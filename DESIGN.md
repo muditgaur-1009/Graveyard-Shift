@@ -3,7 +3,7 @@
 The single source of truth for how Night Freight looks. If the CSS or a
 component drifts from this file, this file wins. Made with the
 `frontend-design-deslop` skill (samber/cc-skills, MIT). The reference build is
-[`docs/design/dashboard-prototype.html`](docs/design/dashboard-prototype.html).
+[`src/dashboard/public/`](src/dashboard/public/).
 
 ## Discovery
 

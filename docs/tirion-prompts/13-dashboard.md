@@ -27,7 +27,7 @@ live, follow each issue from Triage to merge with the reason for every decision,
 and read or download the log. Judges use it in the demo video.
 
 The design is fixed: copy the layout, wording, palette and behaviour of
-`docs/design/dashboard-prototype.html` (open it in a browser and press
+the first prototype (in git history; now `src/dashboard/`) (open it in a browser and press
 "Use a sample fork", then "Start the night"). Replace its sample data with the
 real files. Where this prompt and the prototype disagree, this prompt wins.
 

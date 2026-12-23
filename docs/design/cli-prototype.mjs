@@ -254,7 +254,7 @@ switch (cmd) {
   case 'stop': case 'resume': print(['', cmd === 'stop' ? `  ${c.bold('Stop the night?')} The current step finishes writing, then the crew waits. ${c.muted('[y/N]')}` : `  ${c.work('●')} Resumed from the last checkpoint. Nothing finished is done again.`, c.bad('  Logged as a human input: a night with human inputs does not count as unattended.'), c.muted('  In the real CLI this writes state/control.json, exactly like the dashboard buttons.'), '']); break;
   case 'start': print(['', c.muted('  In the real CLI: the same five checks as preview, then the night starts and this becomes `nf watch`.'), c.muted('  Try: node docs/design/cli-prototype.mjs watch'), '']); break;
   case 'report': {
-    const s = stateAt(events, events.length), b = s.sonar.at(-1), a = s.sonar[0];
+    const s = stateAt(events, events.length), a = s.sonar[0] ?? { open: 0, cov: 0, debt: 0 }, b = s.sonar.at(-1) ?? a;
     const merged = [...s.items.values()].filter(i => i.st === 'merged'), needs = [...s.items.values()].filter(i => i.st === 'needs you');
     print(['', `  ${c.moon('☾')} ${c.bold('MORNING REPORT')}  ${c.muted('night of Dec 21 → 22')}`, '  ' + rule(), `   ${c.work(c.bold(b.debt + ' minutes'))} of tech debt removed, by SonarQube's estimate.`,
       `   ${c.ok(merged.length + ' merged')}, each passed by SonarQube  ${c.muted('·')}  open issues ${a.open} → ${b.open}  ${c.muted('·')}  coverage ${a.cov.toFixed(1)}% → ${b.cov.toFixed(1)}%`,

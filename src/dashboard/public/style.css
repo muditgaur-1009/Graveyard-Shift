@@ -153,7 +153,7 @@ input::placeholder{color:oklch(.6 .01 85)}
 .fig .k{font:600 15px/1.2 var(--f-sign);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 .fig .u{font-size:13px;color:var(--muted)}
 .flap{display:flex;gap:3px;perspective:300px}
-.flap i{font-style:normal;position:relative;display:grid;place-items:center;min-width:.66em;height:1.16em;padding:0 .05em;background:var(--well);border-radius:3px;font:600 clamp(30px,3.4vw,46px)/1 var(--f-sign);color:var(--accent);font-variant-numeric:tabular-nums}
+.flap i{position:relative;display:grid;place-items:center;min-width:.66em;height:1.16em;padding:0 .05em;background:var(--well);border-radius:3px;font:600 clamp(30px,3.4vw,46px)/1 var(--f-sign);color:var(--accent);font-variant-numeric:tabular-nums}
 .flap i::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:oklch(.1 0 0 / .7)}
 .flap i.sp{background:none;min-width:.22em}.flap i.sp::after{display:none}
 .flap i.flip{animation:flip .18s var(--ease)}

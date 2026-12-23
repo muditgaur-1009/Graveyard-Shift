@@ -63,7 +63,7 @@ by hand), and 14 (`nf`). Step 13, the dashboard, is done (written by Claude).
 | 14 | `nf` command line | Mudit | Mon |
 
 Step 13 needs 01, 02, 05, 06, 09 and 10; step 14 needs 13's `view.ts` and
-`start.ts`. Their designs are fixed by `docs/design/dashboard-prototype.html`
+`start.ts`. Their designs are fixed by the first prototype (in git history; now `src/dashboard/`)
 (open it in a browser) and `docs/design/cli-prototype.mjs`
 (`npm run -s design:cli -- help`). Both use sample data only.
 

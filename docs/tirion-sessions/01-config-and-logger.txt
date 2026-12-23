@@ -1,0 +1,242 @@
+Skip to session content
+
+    ╶──━━
+
+    tirion
+    ━━──╴
+
+  session sess_664e847228f92f9b·gemini-3-flash-preview·build · failed·2026-12-21 16:45·tirion 0.5.0.983+a793bae22837read before sharing · 0 values withheld
+
+  read before sharing · 0 values withheld
+
+    Task
+    Conversation
+    Files
+    Cost
+    Savings
+    Work log
+    Sharing
+
+  ╶──━━Task1 turn · 2m 11s · on UI-Design
+
+    ›
+    <file path="/private/tmp/claude-501/s/588074134904/scratchpad/build/01-config-and-logger.try4.prompt.md">
+
+  Read the full task 95 words
+<file path="/private/tmp/claude-501/s/588074134904/scratchpad/build/01-config-and-logger.try4.prompt.md">
+Read docs/tirion-prompts/01-config-and-logger.md and do it, following AGENTS.md exactly.
+
+- Plan first, then build. Write every file the step asks for, with its tests.
+- Use only the dependencies already in package.json. Never install anything from the @omega scope.
+- When you are done, run `npm run check` and fix what fails until it passes.
+- Do not commit and do not push. Do not edit docs/tirion-prompts/, policy.yaml, .env or anything in runs/.
+- End with a short list of the files you created or changed and the result of `npm run check`.
+
+</file>
+
+  ╶──Latest answer
+
+    This session recorded no closing message. What it did is below.
+
+  ╶──the first prompt, and the last answer the session recorded
+
+  ╶──━━Conversation
+1 turn
+
+    0 completed · 1 failed
+
+Open a turn to read its full prompt, steering messages, and replies in recorded order.
+
+Turn 1 <file path="/private/tmp/claude-501/s/588074134904/scratchpad/build/01-config-and-logger.try4.prompt.md"> Read docs/tirion-prompts/01-config-and-logger.md and do it, following AGENTS.md exactly. - Plan first, then build. Write every file the step asks for, with its tests. - Use only the dependencies already in package.json. Never install anything from the @omega scope. - When you are done, run `npm run check` and fix what fails until it passes. - Do not commit and do not push. Do not edit docs/tirion-prompts/, policy.yaml, .env or anything in runs/. - End with a short list of the files you created or changed and the result of `npm run check`. </file>Failed · 2m 11s · 1 tool call failed · 1 error
+
+Your prompt
+<file path="/private/tmp/claude-501/s/588074134904/scratchpad/build/01-config-and-logger.try4.prompt.md">
+
+Read docs/tirion-prompts/01-config-and-logger.md and do it, following AGENTS.md exactly.
+
+Plan first, then build. Write every file the step asks for, with its tests.
+
+Use only the dependencies already in package.json. Never install anything from the @omega scope.
+
+When you are done, run npm run check and fix what fails until it passes.
+
+Do not commit and do not push. Do not edit docs/tirion-prompts/, policy.yaml, .env or anything in runs/.
+
+End with a short list of the files you created or changed and the result of npm run check.
+
+</file>
+
+×Error: Turn failed: provider request failed: [non-retryable] Google rejected request (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 20h42m38.189559106s. · wait for Google's daily reset or ask Google for more quota16:47
+
+No completed reply was recorded for this prompt.
+
+Failed2m 11s · 13 tool calls16:47
+
+Back to conversation
+
+  ╶──messages in recorded order
+
+  ╶──━━Files
+11 recorded paths
+
+    8 paths written · 3 read
+
+      This ledger lists paths recorded for successful tool calls in the main session. Only the shaped result of each read was sent to the model.
+
+      Recorded paths only. Shell and other command tools may read or change files without recording their paths here. These counts may be incomplete.
+
+      actionpathcalls
+
+      Wrotetest/log/time.test.ts2
+
+      Wrotesrc/config.ts1
+
+      Wrotesrc/log/logger.ts1
+
+      Wrotesrc/log/scrub.ts1
+
+      Wrotesrc/log/time.ts1
+
+      Wrotesrc/state/atomic.ts1
+
+      Wrotesrc/state/jsonl.ts1
+
+      Wrotetest/config.test.ts1
+
+    3 further paths, touched once each
+
+      Read.env.example1
+
+      Readdocs/tirion-prompts/01-config-and-logger.md1
+
+      Readpackage.json1
+
+    Recorded local reads: 0 files scanned, 9.3 KiB, of which 0 matches were returned to the model. Paths and file contents in this page are not redacted — the redactor masks credential-shaped values, not source code. See Sharing.
+
+  ╶──read on your machine · only the shaped result was sent
+
+  ╶──━━Cost
+14 priced calls
+
+    $0.08 spent
+
+      ━━━━━━━━━━━─────68%of input tokens were served from cache — 176k of 260.6k, billed at the cached rate rather than fresh
+
+        estimated spend$0.0834 · pricing coverage unknown
+
+        input tokens260,565 · 175,974 cached
+
+        output tokens10,952 · 6,108 reasoning
+
+      Where the 2m 11s went
+
+        provider, main agent2m 10s
+
+        provider, subagents0ms
+
+        tools599ms · build / shell 93ms · file / search / edit 237ms
+
+        approval / orchestration269ms
+
+        perceived silence2m 07s · 14 stalls — overlaps the rows above, it is not a fifth slice
+
+  ╶──provider USD, estimated from published rates at the time of the call
+
+  ╶──━━Savings
+1 in the total · 1 not in the total
+
+    $0.096339 saved · a cut of up to 54%
+
+      Estimated spend avoided, after the cost of each saving. These savings are not a discount on the bill above, and each row says how certain its figure is.
+
+    What saved money
+
+      savingsavedverdictshareeventsdetails
+
+      Shorter tool descriptions: built-in tools$0.096339saved━━━━━━━━━━━━━━━━100.0%events: 13 eventsmodel input · calculated · 3.1 MiB saved · 800,169 tokens avoided
+
+    Session total$0.096339saved13 events · 3.1 MiB of model input never sent
+
+    Provider cache · the provider's discount, not in the total
+
+      savingsavedverdicteventsdetails
+
+      Prompt caching: cache reads—no price yetevents: 11 eventsmeasured
+
+    How to read these estimates
+
+    These estimate what the same work would have cost without each saving; they are not a split of the bill. This page keeps one total per saving rather than a timeline per request; tirion savings breaks them down by model and over time.
+
+  ╶──$0.08 spent · without these savings, at least $0.18, a cut of up to 54% · some calls may have no price yet
+
+  ╶──━━Work log
+13 tool calls · 1 phase
+
+    12 ok · 1 failed
+
+      All recorded tool calls, grouped by checklist step. Open a phase to inspect its calls, outcomes, and any failure details.
+
+    1 · outside the checklist 13 calls
+
+      √readdocs/tirion-prompts/01-config-and-logger.md, package.json · ok 33ms
+
+      √read.env.example · ok 19ms
+
+      √shellmkdir -p src/log src/state test/log test/state · ok 92ms
+
+      √writesrc/config.ts · ok 18ms
+
+      √writesrc/log/time.ts · ok 19ms
+
+      √writesrc/log/scrub.ts · ok 17ms
+
+      √writesrc/log/logger.ts · ok 18ms
+
+      √writesrc/state/atomic.ts · ok 18ms
+
+      √writesrc/state/jsonl.ts · ok 20ms
+
+      √writetest/config.test.ts · ok 19ms
+
+      √writetest/log/time.test.ts · ok 20ms
+
+      ×patchfailed
+
+      apply_patch error
+error: invalid tool arguments: apply_patch: unknown field `kind` (a field of `search_replace`, `create_file`, `delete_file` and `move_file` operations, not of the call), expected one of `operations`, `impact_paths`, `plan_id`, `dry_run`, `confirm_outside_plan`, `then_run`
+  retry: correct the arguments to match the tool schema, then retry
+  retry_kind: invalid_arguments
+  not_run: true
+
+      √patchtest/log/time.test.ts · ok 29ms
+
+  ╶──13 own calls · 12 ok · 1 failed · 0 delegated
+
+  ╶──━━Sharing
+0 values withheld
+
+    Nothing credential-shaped was recognized
+
+      The redactor recognized nothing credential-shaped in this session. That is not the same as there being nothing sensitive here — read on.
+
+      Redaction is a heuristic, not a guarantee.
+
+      It recognizes fixed provider credentials, private keys, and values in explicit credential slots or under authoritative credential names. Ambiguous opaque IDs and generic token-shaped fields remain readable by design. It does not remove source code, file paths, branch names, command lines, error messages, or anything a person wrote in prose. All of those are printed above in full, because they are what makes the page useful.
+
+      Read this page before you send it. Treat it as “common secrets masked”, not as “safe to publish”.
+
+    What a masked value is not
+
+    A mask records the length of what it replaced and never the value. Nothing in this file, and nothing in session.json, can be used to recover it.
+
+  ╶──redaction complete · no value overflowed the tracker
+
+      ╶──━━tirion
+
+      Exported 2026-12-23 18:26 by tirion 0.5.0.983+a793bae22837 · 120 events · session sess_664e847228f92f9b
+
+      This file is self-contained: no stylesheet, font, script or image is fetched when you open it.
+
+      this page, on its own
+
+      Nothing was written beside it, so nothing here links out. A full /export writes the session data, the screen transcript and one file per subagent alongside a copy of this page.

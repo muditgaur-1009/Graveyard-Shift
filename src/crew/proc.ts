@@ -25,5 +25,5 @@ export function killGroup(pid: number | undefined): void {
 
 /** Only what a child needs: never a token. */
 export const cleanEnv = (): Record<string, string | undefined> => ({
-  PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, LANG: "en_US.UTF-8", OLLAMA_HOST: process.env.OLLAMA_HOST, TIRION_HOME: process.env.TIRION_HOME,
+  PATH: process.env.PATH, HOME: process.env.HOME, LANG: "en_US.UTF-8", OLLAMA_HOST: process.env.OLLAMA_HOST, TIRION_HOME: process.env.TIRION_HOME,
 });

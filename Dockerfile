@@ -19,11 +19,13 @@ ENV HOME=/home/node \
     PATH=/home/node/.local/bin:$PATH \
     TIRION_HOME=/home/node/.tirion
 
-# The official installer, CLI only (no desktop app, no shell profile edits).
+# The official installer, pinned to one commit and checked, CLI only (no desktop app, no shell profile edits).
 RUN set -eu; \
     if [ -n "$TIRION_VERSION" ]; then v="--version $TIRION_VERSION"; else v=""; fi; \
-    curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh \
-      | sh -s -- --no-app --no-shell-update $v; \
+    curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/install.sh https://raw.githubusercontent.com/tirioncode/tirion/b444b88eeaa0f5767c575011a77dfcdf78b6b376/install.sh; \
+    echo "a23306f3cc679eca5a225a3b2da5a92ebcfccba6db4b08c02101a98c74ad34fb  /tmp/install.sh" | sha256sum -c -; \
+    sh /tmp/install.sh --no-app --no-shell-update $v; \
+    rm /tmp/install.sh; \
     tirion --version
 
 # Folders the volumes mount over, created here so they belong to the node user.
@@ -32,7 +34,8 @@ RUN mkdir -p /home/node/.tirion/config /home/node/app/runs /home/node/app/state 
 WORKDIR /home/node/app
 COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
-COPY --chown=node:node . .
+COPY --chown=node:node src ./src
+COPY --chown=node:node policy.yaml ./
 
 # Node runs TypeScript directly (type stripping, Node 22.18+).
 CMD ["node", "src/night-manager.ts"]

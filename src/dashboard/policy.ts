@@ -147,7 +147,7 @@ export function setRuleEnabled(text: string, rule: string, enabled: boolean): st
   const next = new Set(policy.disabled);
   if (enabled) next.delete(rule);
   else next.add(rule);
-  const line = `  disabled: [${[...next].sort().join(", ")}] # turned off for tonight on the dashboard`;
+  const line = `  disabled: [${[...next].sort((a, b) => a.localeCompare(b)).join(", ")}] # turned off for tonight on the dashboard`;
   const lines = text.split("\n");
   let section = "";
   let at = -1;
