@@ -34,9 +34,10 @@ RUN mkdir -p /home/node/.tirion/config /home/node/app/runs /home/node/app/state 
 WORKDIR /home/node/app
 COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
-COPY --chown=node:node src ./src
-COPY --chown=node:node scripts/container-start.ts scripts/docker-entrypoint.sh ./scripts/
-COPY --chown=node:node config/tirion/user-settings.example.toml ./config/tirion/
+# Owned by root, so nothing the crew runs (such as the fork's tests) can change the crew.
+COPY src ./src
+COPY scripts/container-start.ts scripts/docker-entrypoint.sh ./scripts/
+COPY config/tirion/user-settings.example.toml ./config/tirion/
 COPY --chown=node:node policy.yaml ./
 
 # Node runs TypeScript directly (type stripping, Node 22.18+).
