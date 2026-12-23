@@ -14,6 +14,7 @@ Built for the WeMakeDevs Night Shift hackathon (Sonar × Future AGI), December 2
 
 | | |
 | --- | --- |
+| **Demo video** (under 2 minutes) | [youtu.be/sO7SqfswBuQ](https://youtu.be/sO7SqfswBuQ) |
 | Pull requests the crew merged | [on the fork](https://github.com/muditgaur-1009/tabulator/pulls?q=is%3Apr+is%3Amerged) of [Tabulator](https://github.com/tabulator-tables/tabulator) |
 | SonarQube: this repo | [muditgaur-1009_Graveyard-Shift](https://sonarcloud.io/project/overview?id=muditgaur-1009_Graveyard-Shift) |
 | SonarQube: the fork | [muditgaur-1009_tabulator](https://sonarcloud.io/project/overview?id=muditgaur-1009_tabulator) |
