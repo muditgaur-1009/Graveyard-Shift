@@ -1,0 +1,16 @@
+{
+  "runId": "2026-12-23-official",
+  "start": "2026-12-23T12:24:11.438Z",
+  "end": "2026-12-23T18:25:13.090Z",
+  "unattendedSeconds": 21662,
+  "restarts": 0,
+  "humanInputs": 0,
+  "items": {
+    "merged": 29,
+    "rejected": 0,
+    "needs_you": 1,
+    "queued": 0
+  },
+  "spendUsd": 0,
+  "model": "openrouter:qwen/qwen3-coder-next"
+}

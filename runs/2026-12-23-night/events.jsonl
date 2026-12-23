@@ -1,0 +1,7 @@
+{"ts":"2026-12-23T17:52:32+05:30","kind":"RUN START","agent":"NIGHT","say":"RUN START human_input=0","human_input":"disabled","model":"ollama:gemma4:latest","tirion":"tirion 0.5.0.983+a793bae22837","target":"muditgaur-1009/tabulator"}
+{"ts":"2026-12-23T17:52:34+05:30","kind":"SCOUT","agent":"SCOUT","say":"SonarQube lists 198 open issues; 49 are allowed by policy.yaml, 30 new in the queue.","open":198,"allowed":49,"queued":30}
+{"ts":"2026-12-23T17:52:47+05:30","kind":"TRIAGE","agent":"TRIAGE","item":"AaKXz0gG_xx2wt1-lOP-","say":"S7773@Column.js:212 is allowed and judged safe: The global functions are being called and there is no risk of local variable shadowing.","verdict":"accept"}
+{"ts":"2026-12-23T17:52:48+05:30","kind":"FIXER","agent":"FIXER","item":"AaKXz0gG_xx2wt1-lOP-","say":"Tirion is changing S7773@Column.js:212 (try 1).","attempt":1}
+{"ts":"2026-12-23T17:53:33+05:30","kind":"FIXER","agent":"FIXER","item":"AaKXz0gG_xx2wt1-lOP-","say":"Tirion changed S7773@Column.js:212; only the allowed edit, and the unit tests pass.","tirion_exit":0,"session":"sess_79de4310688c2936","attempt":1}
+{"ts":"2026-12-23T17:53:34+05:30","kind":"REVIEW","agent":"REVIEWER","item":"AaKXz0gG_xx2wt1-lOP-","say":"Approved S7773@Column.js:212: The diff correctly changes `parseInt` to `Number.parseInt` three times.","verdict":"approve"}
+{"ts":"2026-12-23T17:53:38+05:30","kind":"GATE","agent":"GATE","item":"AaKXz0gG_xx2wt1-lOP-","say":"Opened pull request #1 for S7773@Column.js:212.","pr":"#1","status":"OPEN"}

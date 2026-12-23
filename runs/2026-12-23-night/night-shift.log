@@ -1,0 +1,7 @@
+2026-12-23T17:52:32+05:30 RUN START                      RUN START human_input=0 human_input=disabled model=ollama:gemma4:latest tirion=tirion 0.5.0.983+a793bae22837 target=muditgaur-1009/tabulator
+2026-12-23T17:52:34+05:30 SCOUT                         SonarQube lists 198 open issues; 49 are allowed by policy.yaml, 30 new in the queue. open=198 allowed=49 queued=30
+2026-12-23T17:52:47+05:30 TRIAGE   AaKXz0gG_xx2wt1-lOP- S7773@Column.js:212 is allowed and judged safe: The global functions are being called and there is no risk of local variable shadowing. verdict=accept
+2026-12-23T17:52:48+05:30 FIXER    AaKXz0gG_xx2wt1-lOP- Tirion is changing S7773@Column.js:212 (try 1). attempt=1
+2026-12-23T17:53:33+05:30 FIXER    AaKXz0gG_xx2wt1-lOP- Tirion changed S7773@Column.js:212; only the allowed edit, and the unit tests pass. tirion_exit=0 session=sess_79de4310688c2936 attempt=1
+2026-12-23T17:53:34+05:30 REVIEW   AaKXz0gG_xx2wt1-lOP- Approved S7773@Column.js:212: The diff correctly changes `parseInt` to `Number.parseInt` three times. verdict=approve
+2026-12-23T17:53:38+05:30 GATE     AaKXz0gG_xx2wt1-lOP- Opened pull request #1 for S7773@Column.js:212. pr=#1 status=OPEN

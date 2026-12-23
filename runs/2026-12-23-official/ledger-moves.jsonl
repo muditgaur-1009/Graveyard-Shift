@@ -1,0 +1,240 @@
+{"id":"AaKXz0gG_xx2wt1-lOP-","ts":"2026-12-23T12:24:14.269Z","from":"queued","to":"triaged","note":"The code is using the global parseInt function and there is no indication of a local shadowing variable for Number, parseInt, or parseFloat in the visible scope.","stepId":"AaKXz0gG_xx2wt1-lOP-:triaged:0"}
+{"id":"AaKXz0gG_xx2wt1-lOP-","ts":"2026-12-23T12:24:15.185Z","from":"triaged","to":"fixing","stepId":"AaKXz0gG_xx2wt1-lOP-:fixing:1"}
+{"id":"AaKXz0gG_xx2wt1-lOP-","ts":"2026-12-23T12:24:26.371Z","from":"fixing","to":"fixed","stepId":"AaKXz0gG_xx2wt1-lOP-:fixed:2"}
+{"id":"AaKXz0gG_xx2wt1-lOP-","ts":"2026-12-23T12:24:26.379Z","from":"fixed","to":"reviewing","stepId":"AaKXz0gG_xx2wt1-lOP-:reviewing:3"}
+{"id":"AaKXz0gG_xx2wt1-lOP-","ts":"2026-12-23T12:24:29.828Z","from":"reviewing","to":"approved","note":"The diff correctly replaces all instances of parseInt with Number.parseInt while keeping arguments unchanged.","stepId":"AaKXz0gG_xx2wt1-lOP-:approved:4"}
+{"id":"AaKXz0gG_xx2wt1-lOP-","ts":"2026-12-23T12:24:32.735Z","from":"approved","to":"pr_open","stepId":"AaKXz0gG_xx2wt1-lOP-:pr_open:5"}
+{"id":"AaKXz0gG_xx2wt1-lOP-","ts":"2026-12-23T12:24:32.746Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0gG_xx2wt1-lOP-:gate_wait:6"}
+{"id":"AaKXz0gG_xx2wt1-lOP-","ts":"2026-12-23T12:24:35.588Z","from":"gate_wait","to":"needs_you"}
+{"id":"AaKXz0gG_xx2wt1-lOQD","ts":"2026-12-23T12:24:36.840Z","from":"queued","to":"triaged","note":"The `parseInt` call is a global function call with no local shadowing of `Number`, `parseInt`, or `parseFloat` in the visible scope.","stepId":"AaKXz0gG_xx2wt1-lOQD:triaged:0"}
+{"id":"AaKXz0gG_xx2wt1-lOQD","ts":"2026-12-23T12:24:37.721Z","from":"triaged","to":"fixing","stepId":"AaKXz0gG_xx2wt1-lOQD:fixing:1"}
+{"id":"AaKXz0gG_xx2wt1-lOQD","ts":"2026-12-23T12:24:46.526Z","from":"fixing","to":"fixed","stepId":"AaKXz0gG_xx2wt1-lOQD:fixed:2"}
+{"id":"AaKXz0gG_xx2wt1-lOQD","ts":"2026-12-23T12:24:46.534Z","from":"fixed","to":"reviewing","stepId":"AaKXz0gG_xx2wt1-lOQD:reviewing:3"}
+{"id":"AaKXz0gG_xx2wt1-lOQD","ts":"2026-12-23T12:24:49.655Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt` with `Number.parseInt` while leaving the argument unchanged.","stepId":"AaKXz0gG_xx2wt1-lOQD:approved:4"}
+{"id":"AaKXz0gG_xx2wt1-lOQD","ts":"2026-12-23T12:24:53.333Z","from":"approved","to":"pr_open","stepId":"AaKXz0gG_xx2wt1-lOQD:pr_open:5"}
+{"id":"AaKXz0gG_xx2wt1-lOQD","ts":"2026-12-23T12:24:53.345Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0gG_xx2wt1-lOQD:gate_wait:6"}
+{"id":"AaKXz0gG_xx2wt1-lOQD","ts":"2026-12-23T12:25:46.736Z","from":"gate_wait","to":"merged","stepId":"AaKXz0gG_xx2wt1-lOQD:merged:7"}
+{"id":"AaKXz0iB_xx2wt1-lOQJ","ts":"2026-12-23T12:25:48.493Z","from":"queued","to":"triaged","note":"The global parseInt and parseFloat are not shadowed by local variables, as there is no declaration of Number, parseInt, or parseFloat in the visible scope of this function.","stepId":"AaKXz0iB_xx2wt1-lOQJ:triaged:0"}
+{"id":"AaKXz0iB_xx2wt1-lOQJ","ts":"2026-12-23T12:25:50.129Z","from":"triaged","to":"fixing","stepId":"AaKXz0iB_xx2wt1-lOQJ:fixing:1"}
+{"id":"AaKXz0iB_xx2wt1-lOQJ","ts":"2026-12-23T12:26:01.219Z","from":"fixing","to":"fixed","stepId":"AaKXz0iB_xx2wt1-lOQJ:fixed:2"}
+{"id":"AaKXz0iB_xx2wt1-lOQJ","ts":"2026-12-23T12:26:01.227Z","from":"fixed","to":"reviewing","stepId":"AaKXz0iB_xx2wt1-lOQJ:reviewing:3"}
+{"id":"AaKXz0iB_xx2wt1-lOQJ","ts":"2026-12-23T12:26:07.515Z","from":"reviewing","to":"approved","note":"The diff correctly replaces all instances of `parseInt` with `Number.parseInt` as required.","stepId":"AaKXz0iB_xx2wt1-lOQJ:approved:4"}
+{"id":"AaKXz0iB_xx2wt1-lOQJ","ts":"2026-12-23T12:26:11.245Z","from":"approved","to":"pr_open","stepId":"AaKXz0iB_xx2wt1-lOQJ:pr_open:5"}
+{"id":"AaKXz0iB_xx2wt1-lOQJ","ts":"2026-12-23T12:26:11.256Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0iB_xx2wt1-lOQJ:gate_wait:6"}
+{"id":"AaKXz0iB_xx2wt1-lOQJ","ts":"2026-12-23T12:27:03.894Z","from":"gate_wait","to":"merged","stepId":"AaKXz0iB_xx2wt1-lOQJ:merged:7"}
+{"id":"AaKXz0mo_xx2wt1-lOR3","ts":"2026-12-23T12:27:05.129Z","from":"queued","to":"triaged","note":"The global parseFloat is used here and no local variable named Number, parseInt, or parseFloat is in scope, so Number.parseFloat is safe to use.","stepId":"AaKXz0mo_xx2wt1-lOR3:triaged:0"}
+{"id":"AaKXz0mo_xx2wt1-lOR3","ts":"2026-12-23T12:27:06.612Z","from":"triaged","to":"fixing","stepId":"AaKXz0mo_xx2wt1-lOR3:fixing:1"}
+{"id":"AaKXz0mo_xx2wt1-lOR3","ts":"2026-12-23T12:27:14.431Z","from":"fixing","to":"fixed","stepId":"AaKXz0mo_xx2wt1-lOR3:fixed:2"}
+{"id":"AaKXz0mo_xx2wt1-lOR3","ts":"2026-12-23T12:27:14.439Z","from":"fixed","to":"reviewing","stepId":"AaKXz0mo_xx2wt1-lOR3:reviewing:3"}
+{"id":"AaKXz0mo_xx2wt1-lOR3","ts":"2026-12-23T12:27:19.407Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseFloat` with `Number.parseFloat` as required.","stepId":"AaKXz0mo_xx2wt1-lOR3:approved:4"}
+{"id":"AaKXz0mo_xx2wt1-lOR3","ts":"2026-12-23T12:27:23.558Z","from":"approved","to":"pr_open","stepId":"AaKXz0mo_xx2wt1-lOR3:pr_open:5"}
+{"id":"AaKXz0mo_xx2wt1-lOR3","ts":"2026-12-23T12:27:23.572Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0mo_xx2wt1-lOR3:gate_wait:6"}
+{"id":"AaKXz0mo_xx2wt1-lOR3","ts":"2026-12-23T12:28:16.240Z","from":"gate_wait","to":"merged","stepId":"AaKXz0mo_xx2wt1-lOR3:merged:7"}
+{"id":"AaKXz0lh_xx2wt1-lORs","ts":"2026-12-23T12:28:17.954Z","from":"queued","to":"triaged","note":"The global parseInt is being called on computed style values, and there is no evidence of a local shadowing variable for parseInt or Number in scope.","stepId":"AaKXz0lh_xx2wt1-lORs:triaged:0"}
+{"id":"AaKXz0lh_xx2wt1-lORs","ts":"2026-12-23T12:28:19.524Z","from":"triaged","to":"fixing","stepId":"AaKXz0lh_xx2wt1-lORs:fixing:1"}
+{"id":"AaKXz0lh_xx2wt1-lORs","ts":"2026-12-23T12:28:27.926Z","from":"fixing","to":"fixed","stepId":"AaKXz0lh_xx2wt1-lORs:fixed:2"}
+{"id":"AaKXz0lh_xx2wt1-lORs","ts":"2026-12-23T12:28:27.934Z","from":"fixed","to":"reviewing","stepId":"AaKXz0lh_xx2wt1-lORs:reviewing:3"}
+{"id":"AaKXz0lh_xx2wt1-lORs","ts":"2026-12-23T12:28:32.865Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt` with `Number.parseInt` as required, with no other changes.","stepId":"AaKXz0lh_xx2wt1-lORs:approved:4"}
+{"id":"AaKXz0lh_xx2wt1-lORs","ts":"2026-12-23T12:28:36.958Z","from":"approved","to":"pr_open","stepId":"AaKXz0lh_xx2wt1-lORs:pr_open:5"}
+{"id":"AaKXz0lh_xx2wt1-lORs","ts":"2026-12-23T12:28:36.968Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0lh_xx2wt1-lORs:gate_wait:6"}
+{"id":"AaKXz0lh_xx2wt1-lORs","ts":"2026-12-23T12:29:29.562Z","from":"gate_wait","to":"merged","stepId":"AaKXz0lh_xx2wt1-lORs:merged:7"}
+{"id":"AaKXz0lh_xx2wt1-lORu","ts":"2026-12-23T12:29:30.836Z","from":"queued","to":"triaged","note":"The global parseInt is used here, and no local variable named Number, parseInt, or parseFloat shadows it in the visible scope.","stepId":"AaKXz0lh_xx2wt1-lORu:triaged:0"}
+{"id":"AaKXz0lh_xx2wt1-lORu","ts":"2026-12-23T12:29:32.127Z","from":"triaged","to":"fixing","stepId":"AaKXz0lh_xx2wt1-lORu:fixing:1"}
+{"id":"AaKXz0lh_xx2wt1-lORu","ts":"2026-12-23T12:29:41.237Z","from":"fixing","to":"fixed","stepId":"AaKXz0lh_xx2wt1-lORu:fixed:2"}
+{"id":"AaKXz0lh_xx2wt1-lORu","ts":"2026-12-23T12:29:41.245Z","from":"fixed","to":"reviewing","stepId":"AaKXz0lh_xx2wt1-lORu:reviewing:3"}
+{"id":"AaKXz0lh_xx2wt1-lORu","ts":"2026-12-23T12:29:45.793Z","from":"reviewing","to":"approved","note":"The diff correctly replaces parseInt with Number.parseInt as required.","stepId":"AaKXz0lh_xx2wt1-lORu:approved:4"}
+{"id":"AaKXz0lh_xx2wt1-lORu","ts":"2026-12-23T12:29:50.415Z","from":"approved","to":"pr_open","stepId":"AaKXz0lh_xx2wt1-lORu:pr_open:5"}
+{"id":"AaKXz0lh_xx2wt1-lORu","ts":"2026-12-23T12:29:50.425Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0lh_xx2wt1-lORu:gate_wait:6"}
+{"id":"AaKXz0lh_xx2wt1-lORu","ts":"2026-12-23T12:30:43.085Z","from":"gate_wait","to":"merged","stepId":"AaKXz0lh_xx2wt1-lORu:merged:7"}
+{"id":"AaKXz0jw_xx2wt1-lOQ3","ts":"2026-12-23T12:30:45.384Z","from":"queued","to":"triaged","note":"The line calls global parseInt only on style.getPropertyValue results, and no local variables named Number, parseInt, or parseFloat are in scope in this context.","stepId":"AaKXz0jw_xx2wt1-lOQ3:triaged:0"}
+{"id":"AaKXz0jw_xx2wt1-lOQ3","ts":"2026-12-23T12:30:46.984Z","from":"triaged","to":"fixing","stepId":"AaKXz0jw_xx2wt1-lOQ3:fixing:1"}
+{"id":"AaKXz0jw_xx2wt1-lOQ3","ts":"2026-12-23T12:30:55.386Z","from":"fixing","to":"fixed","stepId":"AaKXz0jw_xx2wt1-lOQ3:fixed:2"}
+{"id":"AaKXz0jw_xx2wt1-lOQ3","ts":"2026-12-23T12:30:55.393Z","from":"fixed","to":"reviewing","stepId":"AaKXz0jw_xx2wt1-lOQ3:reviewing:3"}
+{"id":"AaKXz0jw_xx2wt1-lOQ3","ts":"2026-12-23T12:31:00.058Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt` with `Number.parseInt` on the specified lines without any other changes.","stepId":"AaKXz0jw_xx2wt1-lOQ3:approved:4"}
+{"id":"AaKXz0jw_xx2wt1-lOQ3","ts":"2026-12-23T12:31:04.627Z","from":"approved","to":"pr_open","stepId":"AaKXz0jw_xx2wt1-lOQ3:pr_open:5"}
+{"id":"AaKXz0jw_xx2wt1-lOQ3","ts":"2026-12-23T12:31:04.638Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0jw_xx2wt1-lOQ3:gate_wait:6"}
+{"id":"AaKXz0jw_xx2wt1-lOQ3","ts":"2026-12-23T12:31:57.532Z","from":"gate_wait","to":"merged","stepId":"AaKXz0jw_xx2wt1-lOQ3:merged:7"}
+{"id":"AaKXz0jw_xx2wt1-lOQ5","ts":"2026-12-23T12:31:59.024Z","from":"queued","to":"triaged","note":"Both calls to parseFloat on lines 57 and 58 are using the global parseFloat function, and replacing them with Number.parseFloat is safe as they refer to the same function in JavaScript.","stepId":"AaKXz0jw_xx2wt1-lOQ5:triaged:0"}
+{"id":"AaKXz0jw_xx2wt1-lOQ5","ts":"2026-12-23T12:32:00.439Z","from":"triaged","to":"fixing","stepId":"AaKXz0jw_xx2wt1-lOQ5:fixing:1"}
+{"id":"AaKXz0jw_xx2wt1-lOQ5","ts":"2026-12-23T12:32:08.073Z","from":"fixing","to":"fixed","stepId":"AaKXz0jw_xx2wt1-lOQ5:fixed:2"}
+{"id":"AaKXz0jw_xx2wt1-lOQ5","ts":"2026-12-23T12:32:08.081Z","from":"fixed","to":"reviewing","stepId":"AaKXz0jw_xx2wt1-lOQ5:reviewing:3"}
+{"id":"AaKXz0jw_xx2wt1-lOQ5","ts":"2026-12-23T12:32:12.712Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseFloat` with `Number.parseFloat` as required, with no other changes.","stepId":"AaKXz0jw_xx2wt1-lOQ5:approved:4"}
+{"id":"AaKXz0jw_xx2wt1-lOQ5","ts":"2026-12-23T12:32:17.942Z","from":"approved","to":"pr_open","stepId":"AaKXz0jw_xx2wt1-lOQ5:pr_open:5"}
+{"id":"AaKXz0jw_xx2wt1-lOQ5","ts":"2026-12-23T12:32:17.953Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0jw_xx2wt1-lOQ5:gate_wait:6"}
+{"id":"AaKXz0jw_xx2wt1-lOQ5","ts":"2026-12-23T12:33:27.131Z","from":"gate_wait","to":"merged","stepId":"AaKXz0jw_xx2wt1-lOQ5:merged:7"}
+{"id":"AaKXz0js_xx2wt1-lOQ0","ts":"2026-12-23T12:33:28.764Z","from":"queued","to":"triaged","note":"The global parseInt is called on line 107 and there's no local variable shadowing Number, parseInt, or parseFloat in scope.","stepId":"AaKXz0js_xx2wt1-lOQ0:triaged:0"}
+{"id":"AaKXz0js_xx2wt1-lOQ0","ts":"2026-12-23T12:33:30.427Z","from":"triaged","to":"fixing","stepId":"AaKXz0js_xx2wt1-lOQ0:fixing:1"}
+{"id":"AaKXz0js_xx2wt1-lOQ0","ts":"2026-12-23T12:33:38.413Z","from":"fixing","to":"fixed","stepId":"AaKXz0js_xx2wt1-lOQ0:fixed:2"}
+{"id":"AaKXz0js_xx2wt1-lOQ0","ts":"2026-12-23T12:33:38.421Z","from":"fixed","to":"reviewing","stepId":"AaKXz0js_xx2wt1-lOQ0:reviewing:3"}
+{"id":"AaKXz0js_xx2wt1-lOQ0","ts":"2026-12-23T12:33:43.322Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt(value)` with `Number.parseInt(value)` as required.","stepId":"AaKXz0js_xx2wt1-lOQ0:approved:4"}
+{"id":"AaKXz0js_xx2wt1-lOQ0","ts":"2026-12-23T12:33:47.739Z","from":"approved","to":"pr_open","stepId":"AaKXz0js_xx2wt1-lOQ0:pr_open:5"}
+{"id":"AaKXz0js_xx2wt1-lOQ0","ts":"2026-12-23T12:33:47.753Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0js_xx2wt1-lOQ0:gate_wait:6"}
+{"id":"AaKXz0js_xx2wt1-lOQ0","ts":"2026-12-23T12:34:56.426Z","from":"gate_wait","to":"merged","stepId":"AaKXz0js_xx2wt1-lOQ0:merged:7"}
+{"id":"AaKXz0j8_xx2wt1-lORD","ts":"2026-12-23T12:34:57.854Z","from":"queued","to":"triaged","note":"The global parseInt is being called with a fallback value (|| 0), and there is no indication of a local variable shadowing parseInt or Number in scope.","stepId":"AaKXz0j8_xx2wt1-lORD:triaged:0"}
+{"id":"AaKXz0j8_xx2wt1-lORD","ts":"2026-12-23T12:34:59.503Z","from":"triaged","to":"fixing","stepId":"AaKXz0j8_xx2wt1-lORD:fixing:1"}
+{"id":"AaKXz0j8_xx2wt1-lORD","ts":"2026-12-23T12:35:12.309Z","from":"fixing","to":"fixed","stepId":"AaKXz0j8_xx2wt1-lORD:fixed:2"}
+{"id":"AaKXz0j8_xx2wt1-lORD","ts":"2026-12-23T12:35:12.318Z","from":"fixed","to":"reviewing","stepId":"AaKXz0j8_xx2wt1-lORD:reviewing:3"}
+{"id":"AaKXz0j8_xx2wt1-lORD","ts":"2026-12-23T12:35:17.374Z","from":"reviewing","to":"approved","note":"The diff correctly replaces all instances of `parseInt` with `Number.parseInt` as requested, with no other changes.","stepId":"AaKXz0j8_xx2wt1-lORD:approved:4"}
+{"id":"AaKXz0j8_xx2wt1-lORD","ts":"2026-12-23T12:35:21.692Z","from":"approved","to":"pr_open","stepId":"AaKXz0j8_xx2wt1-lORD:pr_open:5"}
+{"id":"AaKXz0j8_xx2wt1-lORD","ts":"2026-12-23T12:35:21.705Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0j8_xx2wt1-lORD:gate_wait:6"}
+{"id":"AaKXz0j8_xx2wt1-lORD","ts":"2026-12-23T12:36:15.480Z","from":"gate_wait","to":"merged","stepId":"AaKXz0j8_xx2wt1-lORD:merged:7"}
+{"id":"AaKXz0mP_xx2wt1-lORy","ts":"2026-12-23T12:36:16.886Z","from":"queued","to":"triaged","note":"The global parseFloat is being used and no local variables named Number, parseFloat, or parseInt are in scope on line 122.","stepId":"AaKXz0mP_xx2wt1-lORy:triaged:0"}
+{"id":"AaKXz0mP_xx2wt1-lORy","ts":"2026-12-23T12:36:18.142Z","from":"triaged","to":"fixing","stepId":"AaKXz0mP_xx2wt1-lORy:fixing:1"}
+{"id":"AaKXz0mP_xx2wt1-lORy","ts":"2026-12-23T12:36:27.873Z","from":"fixing","to":"fixed","stepId":"AaKXz0mP_xx2wt1-lORy:fixed:2"}
+{"id":"AaKXz0mP_xx2wt1-lORy","ts":"2026-12-23T12:36:27.881Z","from":"fixed","to":"reviewing","stepId":"AaKXz0mP_xx2wt1-lORy:reviewing:3"}
+{"id":"AaKXz0mP_xx2wt1-lORy","ts":"2026-12-23T12:36:32.314Z","from":"reviewing","to":"approved","note":"The diff correctly replaces parseFloat with Number.parseFloat as required.","stepId":"AaKXz0mP_xx2wt1-lORy:approved:4"}
+{"id":"AaKXz0mP_xx2wt1-lORy","ts":"2026-12-23T12:36:36.514Z","from":"approved","to":"pr_open","stepId":"AaKXz0mP_xx2wt1-lORy:pr_open:5"}
+{"id":"AaKXz0mP_xx2wt1-lORy","ts":"2026-12-23T12:36:36.527Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0mP_xx2wt1-lORy:gate_wait:6"}
+{"id":"AaKXz0mP_xx2wt1-lORy","ts":"2026-12-23T12:37:45.095Z","from":"gate_wait","to":"merged","stepId":"AaKXz0mP_xx2wt1-lORy:merged:7"}
+{"id":"AaKXz0mP_xx2wt1-lORz","ts":"2026-12-23T12:37:46.607Z","from":"queued","to":"triaged","note":"The global parseFloat is being used and no local Number, parseFloat, or parseInt is in scope on line 129.","stepId":"AaKXz0mP_xx2wt1-lORz:triaged:0"}
+{"id":"AaKXz0mP_xx2wt1-lORz","ts":"2026-12-23T12:37:48.570Z","from":"triaged","to":"fixing","stepId":"AaKXz0mP_xx2wt1-lORz:fixing:1"}
+{"id":"AaKXz0mP_xx2wt1-lORz","ts":"2026-12-23T12:37:56.139Z","from":"fixing","to":"fixed","stepId":"AaKXz0mP_xx2wt1-lORz:fixed:2"}
+{"id":"AaKXz0mP_xx2wt1-lORz","ts":"2026-12-23T12:37:56.147Z","from":"fixed","to":"reviewing","stepId":"AaKXz0mP_xx2wt1-lORz:reviewing:3"}
+{"id":"AaKXz0mP_xx2wt1-lORz","ts":"2026-12-23T12:38:00.863Z","from":"reviewing","to":"approved","note":"The diff correctly replaces parseFloat with Number.parseFloat as required.","stepId":"AaKXz0mP_xx2wt1-lORz:approved:4"}
+{"id":"AaKXz0mP_xx2wt1-lORz","ts":"2026-12-23T12:38:05.288Z","from":"approved","to":"pr_open","stepId":"AaKXz0mP_xx2wt1-lORz:pr_open:5"}
+{"id":"AaKXz0mP_xx2wt1-lORz","ts":"2026-12-23T12:38:05.303Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0mP_xx2wt1-lORz:gate_wait:6"}
+{"id":"AaKXz0mP_xx2wt1-lORz","ts":"2026-12-23T12:38:58.403Z","from":"gate_wait","to":"merged","stepId":"AaKXz0mP_xx2wt1-lORz:merged:7"}
+{"id":"AaKXz0mP_xx2wt1-lOR0","ts":"2026-12-23T12:38:59.947Z","from":"queued","to":"triaged","note":"The global parseFloat is being used here with no local variable shadowing it, so replacing it with Number.parseFloat is safe.","stepId":"AaKXz0mP_xx2wt1-lOR0:triaged:0"}
+{"id":"AaKXz0mP_xx2wt1-lOR0","ts":"2026-12-23T12:39:01.091Z","from":"triaged","to":"fixing","stepId":"AaKXz0mP_xx2wt1-lOR0:fixing:1"}
+{"id":"AaKXz0mP_xx2wt1-lOR0","ts":"2026-12-23T12:39:16.321Z","from":"fixing","to":"fixed","stepId":"AaKXz0mP_xx2wt1-lOR0:fixed:2"}
+{"id":"AaKXz0mP_xx2wt1-lOR0","ts":"2026-12-23T12:39:16.329Z","from":"fixed","to":"reviewing","stepId":"AaKXz0mP_xx2wt1-lOR0:reviewing:3"}
+{"id":"AaKXz0mP_xx2wt1-lOR0","ts":"2026-12-23T12:39:21.135Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseFloat` with `Number.parseFloat` as required, with no other changes.","stepId":"AaKXz0mP_xx2wt1-lOR0:approved:4"}
+{"id":"AaKXz0mP_xx2wt1-lOR0","ts":"2026-12-23T12:39:25.057Z","from":"approved","to":"pr_open","stepId":"AaKXz0mP_xx2wt1-lOR0:pr_open:5"}
+{"id":"AaKXz0mP_xx2wt1-lOR0","ts":"2026-12-23T12:39:25.071Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0mP_xx2wt1-lOR0:gate_wait:6"}
+{"id":"AaKXz0mP_xx2wt1-lOR0","ts":"2026-12-23T12:40:18.278Z","from":"gate_wait","to":"merged","stepId":"AaKXz0mP_xx2wt1-lOR0:merged:7"}
+{"id":"AaKXz0mP_xx2wt1-lOR1","ts":"2026-12-23T12:40:20.059Z","from":"queued","to":"triaged","note":"The global parseFloat is safely shadowed here as no local Number, parseInt, or parseFloat variables are declared in the visible scope around line 143.","stepId":"AaKXz0mP_xx2wt1-lOR1:triaged:0"}
+{"id":"AaKXz0mP_xx2wt1-lOR1","ts":"2026-12-23T12:40:21.753Z","from":"triaged","to":"fixing","stepId":"AaKXz0mP_xx2wt1-lOR1:fixing:1"}
+{"id":"AaKXz0mP_xx2wt1-lOR1","ts":"2026-12-23T12:40:30.360Z","from":"fixing","to":"fixed","stepId":"AaKXz0mP_xx2wt1-lOR1:fixed:2"}
+{"id":"AaKXz0mP_xx2wt1-lOR1","ts":"2026-12-23T12:40:30.368Z","from":"fixed","to":"reviewing","stepId":"AaKXz0mP_xx2wt1-lOR1:reviewing:3"}
+{"id":"AaKXz0mP_xx2wt1-lOR1","ts":"2026-12-23T12:40:35.101Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseFloat` with `Number.parseFloat` on the reported line, as required.","stepId":"AaKXz0mP_xx2wt1-lOR1:approved:4"}
+{"id":"AaKXz0mP_xx2wt1-lOR1","ts":"2026-12-23T12:40:39.576Z","from":"approved","to":"pr_open","stepId":"AaKXz0mP_xx2wt1-lOR1:pr_open:5"}
+{"id":"AaKXz0mP_xx2wt1-lOR1","ts":"2026-12-23T12:40:39.586Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0mP_xx2wt1-lOR1:gate_wait:6"}
+{"id":"AaKXz0mP_xx2wt1-lOR1","ts":"2026-12-23T12:41:32.715Z","from":"gate_wait","to":"merged","stepId":"AaKXz0mP_xx2wt1-lOR1:merged:7"}
+{"id":"AaKXz0kY_xx2wt1-lORQ","ts":"2026-12-23T12:41:34.370Z","from":"queued","to":"triaged","note":"Line 28 calls the global `parseInt` function directly, and there's no local variable or scope shadowing `Number`, `parseInt`, or `parseFloat` that would make the replacement unsafe.","stepId":"AaKXz0kY_xx2wt1-lORQ:triaged:0"}
+{"id":"AaKXz0kY_xx2wt1-lORQ","ts":"2026-12-23T12:41:35.898Z","from":"triaged","to":"fixing","stepId":"AaKXz0kY_xx2wt1-lORQ:fixing:1"}
+{"id":"AaKXz0kY_xx2wt1-lORQ","ts":"2026-12-23T12:41:44.994Z","from":"fixing","to":"fixed","stepId":"AaKXz0kY_xx2wt1-lORQ:fixed:2"}
+{"id":"AaKXz0kY_xx2wt1-lORQ","ts":"2026-12-23T12:41:45.002Z","from":"fixed","to":"reviewing","stepId":"AaKXz0kY_xx2wt1-lORQ:reviewing:3"}
+{"id":"AaKXz0kY_xx2wt1-lORQ","ts":"2026-12-23T12:41:49.701Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt` with `Number.parseInt` on the reported line, as required.","stepId":"AaKXz0kY_xx2wt1-lORQ:approved:4"}
+{"id":"AaKXz0kY_xx2wt1-lORQ","ts":"2026-12-23T12:41:53.435Z","from":"approved","to":"pr_open","stepId":"AaKXz0kY_xx2wt1-lORQ:pr_open:5"}
+{"id":"AaKXz0kY_xx2wt1-lORQ","ts":"2026-12-23T12:41:53.449Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0kY_xx2wt1-lORQ:gate_wait:6"}
+{"id":"AaKXz0kY_xx2wt1-lORQ","ts":"2026-12-23T12:42:45.687Z","from":"gate_wait","to":"merged","stepId":"AaKXz0kY_xx2wt1-lORQ:merged:7"}
+{"id":"AaKXz0kw_xx2wt1-lORW","ts":"2026-12-23T12:42:47.103Z","from":"queued","to":"triaged","note":"The global parseFloat is used and no local variables named Number, parseFloat, or parseInt are in scope on line 2.","stepId":"AaKXz0kw_xx2wt1-lORW:triaged:0"}
+{"id":"AaKXz0kw_xx2wt1-lORW","ts":"2026-12-23T12:42:48.399Z","from":"triaged","to":"fixing","stepId":"AaKXz0kw_xx2wt1-lORW:fixing:1"}
+{"id":"AaKXz0kw_xx2wt1-lORW","ts":"2026-12-23T12:42:55.778Z","from":"fixing","to":"fixed","stepId":"AaKXz0kw_xx2wt1-lORW:fixed:2"}
+{"id":"AaKXz0kw_xx2wt1-lORW","ts":"2026-12-23T12:42:55.785Z","from":"fixed","to":"reviewing","stepId":"AaKXz0kw_xx2wt1-lORW:reviewing:3"}
+{"id":"AaKXz0kw_xx2wt1-lORW","ts":"2026-12-23T12:43:00.511Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseFloat` with `Number.parseFloat` as required, with no other changes.","stepId":"AaKXz0kw_xx2wt1-lORW:approved:4"}
+{"id":"AaKXz0kw_xx2wt1-lORW","ts":"2026-12-23T12:43:04.399Z","from":"approved","to":"pr_open","stepId":"AaKXz0kw_xx2wt1-lORW:pr_open:5"}
+{"id":"AaKXz0kw_xx2wt1-lORW","ts":"2026-12-23T12:43:04.416Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0kw_xx2wt1-lORW:gate_wait:6"}
+{"id":"AaKXz0kw_xx2wt1-lORW","ts":"2026-12-23T12:43:56.644Z","from":"gate_wait","to":"merged","stepId":"AaKXz0kw_xx2wt1-lORW:merged:7"}
+{"id":"AaKXz0ky_xx2wt1-lORY","ts":"2026-12-23T12:43:58.476Z","from":"queued","to":"triaged","note":"The global parseFloat is being used and no local variable named Number, parseFloat, or parseInt is in scope at line 12.","stepId":"AaKXz0ky_xx2wt1-lORY:triaged:0"}
+{"id":"AaKXz0ky_xx2wt1-lORY","ts":"2026-12-23T12:43:59.779Z","from":"triaged","to":"fixing","stepId":"AaKXz0ky_xx2wt1-lORY:fixing:1"}
+{"id":"AaKXz0ky_xx2wt1-lORY","ts":"2026-12-23T12:44:09.094Z","from":"fixing","to":"fixed","stepId":"AaKXz0ky_xx2wt1-lORY:fixed:2"}
+{"id":"AaKXz0ky_xx2wt1-lORY","ts":"2026-12-23T12:44:09.102Z","from":"fixed","to":"reviewing","stepId":"AaKXz0ky_xx2wt1-lORY:reviewing:3"}
+{"id":"AaKXz0ky_xx2wt1-lORY","ts":"2026-12-23T12:44:14.196Z","from":"reviewing","to":"approved","note":"The diff correctly replaces all instances of `parseFloat` with `Number.parseFloat` as required, with no other changes.","stepId":"AaKXz0ky_xx2wt1-lORY:approved:4"}
+{"id":"AaKXz0ky_xx2wt1-lORY","ts":"2026-12-23T12:44:18.027Z","from":"approved","to":"pr_open","stepId":"AaKXz0ky_xx2wt1-lORY:pr_open:5"}
+{"id":"AaKXz0ky_xx2wt1-lORY","ts":"2026-12-23T12:44:18.041Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0ky_xx2wt1-lORY:gate_wait:6"}
+{"id":"AaKXz0ky_xx2wt1-lORY","ts":"2026-12-23T12:45:11.140Z","from":"gate_wait","to":"merged","stepId":"AaKXz0ky_xx2wt1-lORY:merged:7"}
+{"id":"AaKXz0ka_xx2wt1-lORR","ts":"2026-12-23T12:45:12.804Z","from":"queued","to":"triaged","note":"The parseInt call on line 20 is the global parseInt, and there is no local variable named Number, parseInt, or parseFloat in scope.","stepId":"AaKXz0ka_xx2wt1-lORR:triaged:0"}
+{"id":"AaKXz0ka_xx2wt1-lORR","ts":"2026-12-23T12:45:14.275Z","from":"triaged","to":"fixing","stepId":"AaKXz0ka_xx2wt1-lORR:fixing:1"}
+{"id":"AaKXz0ka_xx2wt1-lORR","ts":"2026-12-23T12:45:25.481Z","from":"fixing","to":"fixed","stepId":"AaKXz0ka_xx2wt1-lORR:fixed:2"}
+{"id":"AaKXz0ka_xx2wt1-lORR","ts":"2026-12-23T12:45:25.490Z","from":"fixed","to":"reviewing","stepId":"AaKXz0ka_xx2wt1-lORR:reviewing:3"}
+{"id":"AaKXz0ka_xx2wt1-lORR","ts":"2026-12-23T12:45:30.961Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt(value)` with `Number.parseInt(value)` as required, with no other changes.","stepId":"AaKXz0ka_xx2wt1-lORR:approved:4"}
+{"id":"AaKXz0ka_xx2wt1-lORR","ts":"2026-12-23T12:45:34.761Z","from":"approved","to":"pr_open","stepId":"AaKXz0ka_xx2wt1-lORR:pr_open:5"}
+{"id":"AaKXz0ka_xx2wt1-lORR","ts":"2026-12-23T12:45:34.776Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0ka_xx2wt1-lORR:gate_wait:6"}
+{"id":"AaKXz0ka_xx2wt1-lORR","ts":"2026-12-23T12:46:26.914Z","from":"gate_wait","to":"merged","stepId":"AaKXz0ka_xx2wt1-lORR:merged:7"}
+{"id":"AaKXz0kv_xx2wt1-lORS","ts":"2026-12-23T12:46:28.883Z","from":"queued","to":"triaged","note":"The file does not define local variables for Number, parseInt, or parseFloat, so the global parseFloat is safely replaced by Number.parseFloat.","stepId":"AaKXz0kv_xx2wt1-lORS:triaged:0"}
+{"id":"AaKXz0kv_xx2wt1-lORS","ts":"2026-12-23T12:46:30.072Z","from":"triaged","to":"fixing","stepId":"AaKXz0kv_xx2wt1-lORS:fixing:1"}
+{"id":"AaKXz0kv_xx2wt1-lORS","ts":"2026-12-23T12:46:43.197Z","from":"fixing","to":"fixed","stepId":"AaKXz0kv_xx2wt1-lORS:fixed:2"}
+{"id":"AaKXz0kv_xx2wt1-lORS","ts":"2026-12-23T12:46:43.205Z","from":"fixed","to":"reviewing","stepId":"AaKXz0kv_xx2wt1-lORS:reviewing:3"}
+{"id":"AaKXz0kv_xx2wt1-lORS","ts":"2026-12-23T12:46:47.916Z","from":"reviewing","to":"approved","note":"The diff correctly replaces all instances of parseFloat with Number.parseFloat as required, with no other changes.","stepId":"AaKXz0kv_xx2wt1-lORS:approved:4"}
+{"id":"AaKXz0kv_xx2wt1-lORS","ts":"2026-12-23T12:46:51.820Z","from":"approved","to":"pr_open","stepId":"AaKXz0kv_xx2wt1-lORS:pr_open:5"}
+{"id":"AaKXz0kv_xx2wt1-lORS","ts":"2026-12-23T12:46:51.833Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0kv_xx2wt1-lORS:gate_wait:6"}
+{"id":"AaKXz0kv_xx2wt1-lORS","ts":"2026-12-23T12:47:44.549Z","from":"gate_wait","to":"merged","stepId":"AaKXz0kv_xx2wt1-lORS:merged:7"}
+{"id":"AaKXz0kQ_xx2wt1-lORP","ts":"2026-12-23T12:47:45.841Z","from":"queued","to":"triaged","note":"The code uses parseInt in a context where no local variable named Number, parseInt, or parseFloat is in scope, and parseInt is the global function.","stepId":"AaKXz0kQ_xx2wt1-lORP:triaged:0"}
+{"id":"AaKXz0kQ_xx2wt1-lORP","ts":"2026-12-23T12:47:47.070Z","from":"triaged","to":"fixing","stepId":"AaKXz0kQ_xx2wt1-lORP:fixing:1"}
+{"id":"AaKXz0kQ_xx2wt1-lORP","ts":"2026-12-23T12:47:55.381Z","from":"fixing","to":"fixed","stepId":"AaKXz0kQ_xx2wt1-lORP:fixed:2"}
+{"id":"AaKXz0kQ_xx2wt1-lORP","ts":"2026-12-23T12:47:55.389Z","from":"fixed","to":"reviewing","stepId":"AaKXz0kQ_xx2wt1-lORP:reviewing:3"}
+{"id":"AaKXz0kQ_xx2wt1-lORP","ts":"2026-12-23T12:48:00.012Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt(symbol)` with `Number.parseInt(symbol)` as required.","stepId":"AaKXz0kQ_xx2wt1-lORP:approved:4"}
+{"id":"AaKXz0kQ_xx2wt1-lORP","ts":"2026-12-23T12:48:03.986Z","from":"approved","to":"pr_open","stepId":"AaKXz0kQ_xx2wt1-lORP:pr_open:5"}
+{"id":"AaKXz0kQ_xx2wt1-lORP","ts":"2026-12-23T12:48:03.998Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0kQ_xx2wt1-lORP:gate_wait:6"}
+{"id":"AaKXz0kQ_xx2wt1-lORP","ts":"2026-12-23T12:49:12.575Z","from":"gate_wait","to":"merged","stepId":"AaKXz0kQ_xx2wt1-lORP:merged:7"}
+{"id":"AaKXz0kN_xx2wt1-lORL","ts":"2026-12-23T12:49:14.111Z","from":"queued","to":"triaged","note":"There is no local variable named `parseInt` or `Number` in scope that would shadow the global `Number.parseInt`, and `parseInt` is used as a global function here.","stepId":"AaKXz0kN_xx2wt1-lORL:triaged:0"}
+{"id":"AaKXz0kN_xx2wt1-lORL","ts":"2026-12-23T12:49:15.268Z","from":"triaged","to":"fixing","stepId":"AaKXz0kN_xx2wt1-lORL:fixing:1"}
+{"id":"AaKXz0kN_xx2wt1-lORL","ts":"2026-12-23T12:49:25.543Z","from":"fixing","to":"fixed","stepId":"AaKXz0kN_xx2wt1-lORL:fixed:2"}
+{"id":"AaKXz0kN_xx2wt1-lORL","ts":"2026-12-23T12:49:25.551Z","from":"fixed","to":"reviewing","stepId":"AaKXz0kN_xx2wt1-lORL:reviewing:3"}
+{"id":"AaKXz0kN_xx2wt1-lORL","ts":"2026-12-23T12:49:30.949Z","from":"reviewing","to":"approved","note":"The diff correctly replaces parseInt with Number.parseInt as required, with no other changes.","stepId":"AaKXz0kN_xx2wt1-lORL:approved:4"}
+{"id":"AaKXz0kN_xx2wt1-lORL","ts":"2026-12-23T12:49:34.640Z","from":"approved","to":"pr_open","stepId":"AaKXz0kN_xx2wt1-lORL:pr_open:5"}
+{"id":"AaKXz0kN_xx2wt1-lORL","ts":"2026-12-23T12:49:34.663Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0kN_xx2wt1-lORL:gate_wait:6"}
+{"id":"AaKXz0kN_xx2wt1-lORL","ts":"2026-12-23T12:50:26.824Z","from":"gate_wait","to":"merged","stepId":"AaKXz0kN_xx2wt1-lORL:merged:7"}
+{"id":"AaKXz0kN_xx2wt1-lORN","ts":"2026-12-23T12:50:28.287Z","from":"queued","to":"triaged","note":"The global `parseInt` is used on line 107, and there is no indication of a local variable shadowing `Number` or `parseInt` in the provided snippet.","stepId":"AaKXz0kN_xx2wt1-lORN:triaged:0"}
+{"id":"AaKXz0kN_xx2wt1-lORN","ts":"2026-12-23T12:50:29.404Z","from":"triaged","to":"fixing","stepId":"AaKXz0kN_xx2wt1-lORN:fixing:1"}
+{"id":"AaKXz0kN_xx2wt1-lORN","ts":"2026-12-23T12:50:37.811Z","from":"fixing","to":"fixed","stepId":"AaKXz0kN_xx2wt1-lORN:fixed:2"}
+{"id":"AaKXz0kN_xx2wt1-lORN","ts":"2026-12-23T12:50:37.819Z","from":"fixed","to":"reviewing","stepId":"AaKXz0kN_xx2wt1-lORN:reviewing:3"}
+{"id":"AaKXz0kN_xx2wt1-lORN","ts":"2026-12-23T12:50:43.171Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt` with `Number.parseInt` as required.","stepId":"AaKXz0kN_xx2wt1-lORN:approved:4"}
+{"id":"AaKXz0kN_xx2wt1-lORN","ts":"2026-12-23T12:50:47.200Z","from":"approved","to":"pr_open","stepId":"AaKXz0kN_xx2wt1-lORN:pr_open:5"}
+{"id":"AaKXz0kN_xx2wt1-lORN","ts":"2026-12-23T12:50:47.211Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0kN_xx2wt1-lORN:gate_wait:6"}
+{"id":"AaKXz0kN_xx2wt1-lORN","ts":"2026-12-23T12:51:39.643Z","from":"gate_wait","to":"merged","stepId":"AaKXz0kN_xx2wt1-lORN:merged:7"}
+{"id":"AaKXz0mv_xx2wt1-lOR8","ts":"2026-12-23T12:51:40.995Z","from":"queued","to":"triaged","note":"The code calls the global parseInt directly with no local variable shadowing it, so parseInt is equivalent to Number.parseInt.","stepId":"AaKXz0mv_xx2wt1-lOR8:triaged:0"}
+{"id":"AaKXz0mv_xx2wt1-lOR8","ts":"2026-12-23T12:51:42.582Z","from":"triaged","to":"fixing","stepId":"AaKXz0mv_xx2wt1-lOR8:fixing:1"}
+{"id":"AaKXz0mv_xx2wt1-lOR8","ts":"2026-12-23T12:51:50.569Z","from":"fixing","to":"fixed","stepId":"AaKXz0mv_xx2wt1-lOR8:fixed:2"}
+{"id":"AaKXz0mv_xx2wt1-lOR8","ts":"2026-12-23T12:51:50.577Z","from":"fixed","to":"reviewing","stepId":"AaKXz0mv_xx2wt1-lOR8:reviewing:3"}
+{"id":"AaKXz0mv_xx2wt1-lOR8","ts":"2026-12-23T12:51:56.750Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt(max)` with `Number.parseInt(max)` as required, with no other changes.","stepId":"AaKXz0mv_xx2wt1-lOR8:approved:4"}
+{"id":"AaKXz0mv_xx2wt1-lOR8","ts":"2026-12-23T12:52:01.251Z","from":"approved","to":"pr_open","stepId":"AaKXz0mv_xx2wt1-lOR8:pr_open:5"}
+{"id":"AaKXz0mv_xx2wt1-lOR8","ts":"2026-12-23T12:52:01.262Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0mv_xx2wt1-lOR8:gate_wait:6"}
+{"id":"AaKXz0mv_xx2wt1-lOR8","ts":"2026-12-23T12:52:54.310Z","from":"gate_wait","to":"merged","stepId":"AaKXz0mv_xx2wt1-lOR8:merged:7"}
+{"id":"AaKXz0mv_xx2wt1-lOR9","ts":"2026-12-23T12:52:56.178Z","from":"queued","to":"triaged","note":"The global parseInt is being used on line 529 and there is no evidence of a local shadowing variable named Number, parseInt, or parseFloat in the provided code snippet.","stepId":"AaKXz0mv_xx2wt1-lOR9:triaged:0"}
+{"id":"AaKXz0mv_xx2wt1-lOR9","ts":"2026-12-23T12:52:57.336Z","from":"triaged","to":"fixing","stepId":"AaKXz0mv_xx2wt1-lOR9:fixing:1"}
+{"id":"AaKXz0mv_xx2wt1-lOR9","ts":"2026-12-23T12:53:10.130Z","from":"fixing","to":"fixed","stepId":"AaKXz0mv_xx2wt1-lOR9:fixed:2"}
+{"id":"AaKXz0mv_xx2wt1-lOR9","ts":"2026-12-23T12:53:10.139Z","from":"fixed","to":"reviewing","stepId":"AaKXz0mv_xx2wt1-lOR9:reviewing:3"}
+{"id":"AaKXz0mv_xx2wt1-lOR9","ts":"2026-12-23T12:53:15.484Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt` with `Number.parseInt` on the reported line, adhering to the requirement.","stepId":"AaKXz0mv_xx2wt1-lOR9:approved:4"}
+{"id":"AaKXz0mv_xx2wt1-lOR9","ts":"2026-12-23T12:53:19.315Z","from":"approved","to":"pr_open","stepId":"AaKXz0mv_xx2wt1-lOR9:pr_open:5"}
+{"id":"AaKXz0mv_xx2wt1-lOR9","ts":"2026-12-23T12:53:19.324Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0mv_xx2wt1-lOR9:gate_wait:6"}
+{"id":"AaKXz0mv_xx2wt1-lOR9","ts":"2026-12-23T12:54:12.329Z","from":"gate_wait","to":"merged","stepId":"AaKXz0mv_xx2wt1-lOR9:merged:7"}
+{"id":"AaKXz0mv_xx2wt1-lOSB","ts":"2026-12-23T12:54:13.681Z","from":"queued","to":"triaged","note":"There is no local variable named Number, parseInt, or parseFloat in scope at line 559, so parseInt refers to the global function and can be safely replaced with Number.parseInt.","stepId":"AaKXz0mv_xx2wt1-lOSB:triaged:0"}
+{"id":"AaKXz0mv_xx2wt1-lOSB","ts":"2026-12-23T12:54:15.174Z","from":"triaged","to":"fixing","stepId":"AaKXz0mv_xx2wt1-lOSB:fixing:1"}
+{"id":"AaKXz0mv_xx2wt1-lOSB","ts":"2026-12-23T12:54:22.754Z","from":"fixing","to":"fixed","stepId":"AaKXz0mv_xx2wt1-lOSB:fixed:2"}
+{"id":"AaKXz0mv_xx2wt1-lOSB","ts":"2026-12-23T12:54:22.762Z","from":"fixed","to":"reviewing","stepId":"AaKXz0mv_xx2wt1-lOSB:reviewing:3"}
+{"id":"AaKXz0mv_xx2wt1-lOSB","ts":"2026-12-23T12:54:29.155Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt` with `Number.parseInt` as required.","stepId":"AaKXz0mv_xx2wt1-lOSB:approved:4"}
+{"id":"AaKXz0mv_xx2wt1-lOSB","ts":"2026-12-23T12:54:33.172Z","from":"approved","to":"pr_open","stepId":"AaKXz0mv_xx2wt1-lOSB:pr_open:5"}
+{"id":"AaKXz0mv_xx2wt1-lOSB","ts":"2026-12-23T12:54:33.180Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0mv_xx2wt1-lOSB:gate_wait:6"}
+{"id":"AaKXz0mv_xx2wt1-lOSB","ts":"2026-12-23T12:55:25.979Z","from":"gate_wait","to":"merged","stepId":"AaKXz0mv_xx2wt1-lOSB:merged:7"}
+{"id":"AaKXz0mv_xx2wt1-lOSF","ts":"2026-12-23T12:55:27.407Z","from":"queued","to":"triaged","note":"The code uses the global parseInt without any local shadowing of parseInt or Number, as confirmed by the lack of declarations or assignments for these names in the visible scope.","stepId":"AaKXz0mv_xx2wt1-lOSF:triaged:0"}
+{"id":"AaKXz0mv_xx2wt1-lOSF","ts":"2026-12-23T12:55:28.682Z","from":"triaged","to":"fixing","stepId":"AaKXz0mv_xx2wt1-lOSF:fixing:1"}
+{"id":"AaKXz0mv_xx2wt1-lOSF","ts":"2026-12-23T12:55:36.188Z","from":"fixing","to":"fixed","stepId":"AaKXz0mv_xx2wt1-lOSF:fixed:2"}
+{"id":"AaKXz0mv_xx2wt1-lOSF","ts":"2026-12-23T12:55:36.195Z","from":"fixed","to":"reviewing","stepId":"AaKXz0mv_xx2wt1-lOSF:reviewing:3"}
+{"id":"AaKXz0mv_xx2wt1-lOSF","ts":"2026-12-23T12:55:42.405Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt(this.size)` with `Number.parseInt(this.size)` as required, and no other changes are made.","stepId":"AaKXz0mv_xx2wt1-lOSF:approved:4"}
+{"id":"AaKXz0mv_xx2wt1-lOSF","ts":"2026-12-23T12:55:46.487Z","from":"approved","to":"pr_open","stepId":"AaKXz0mv_xx2wt1-lOSF:pr_open:5"}
+{"id":"AaKXz0mv_xx2wt1-lOSF","ts":"2026-12-23T12:55:46.497Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0mv_xx2wt1-lOSF:gate_wait:6"}
+{"id":"AaKXz0mv_xx2wt1-lOSF","ts":"2026-12-23T12:56:39.054Z","from":"gate_wait","to":"merged","stepId":"AaKXz0mv_xx2wt1-lOSF:merged:7"}
+{"id":"AaKXz0mv_xx2wt1-lOSH","ts":"2026-12-23T12:56:40.959Z","from":"queued","to":"triaged","note":"The code uses the global parseInt, and there is no indication of a local variable named Number, parseInt, or parseFloat in scope.","stepId":"AaKXz0mv_xx2wt1-lOSH:triaged:0"}
+{"id":"AaKXz0mv_xx2wt1-lOSH","ts":"2026-12-23T12:56:42.106Z","from":"triaged","to":"fixing","stepId":"AaKXz0mv_xx2wt1-lOSH:fixing:1"}
+{"id":"AaKXz0mv_xx2wt1-lOSH","ts":"2026-12-23T12:56:49.264Z","from":"fixing","to":"fixed","stepId":"AaKXz0mv_xx2wt1-lOSH:fixed:2"}
+{"id":"AaKXz0mv_xx2wt1-lOSH","ts":"2026-12-23T12:56:49.273Z","from":"fixed","to":"reviewing","stepId":"AaKXz0mv_xx2wt1-lOSH:reviewing:3"}
+{"id":"AaKXz0mv_xx2wt1-lOSH","ts":"2026-12-23T12:56:53.652Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseInt` with `Number.parseInt` on the reported line, with no other changes.","stepId":"AaKXz0mv_xx2wt1-lOSH:approved:4"}
+{"id":"AaKXz0mv_xx2wt1-lOSH","ts":"2026-12-23T12:56:58.201Z","from":"approved","to":"pr_open","stepId":"AaKXz0mv_xx2wt1-lOSH:pr_open:5"}
+{"id":"AaKXz0mv_xx2wt1-lOSH","ts":"2026-12-23T12:56:58.212Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0mv_xx2wt1-lOSH:gate_wait:6"}
+{"id":"AaKXz0mv_xx2wt1-lOSH","ts":"2026-12-23T12:57:50.699Z","from":"gate_wait","to":"merged","stepId":"AaKXz0mv_xx2wt1-lOSH:merged:7"}
+{"id":"AaKXz0jl_xx2wt1-lOQu","ts":"2026-12-23T12:57:52.686Z","from":"queued","to":"triaged","note":"The file shows no evidence of local shadowing of `Number`, `parseFloat`, or `parseInt`, and the global `parseFloat` is being used in a straightforward numeric conversion context.","stepId":"AaKXz0jl_xx2wt1-lOQu:triaged:0"}
+{"id":"AaKXz0jl_xx2wt1-lOQu","ts":"2026-12-23T12:57:54.003Z","from":"triaged","to":"fixing","stepId":"AaKXz0jl_xx2wt1-lOQu:fixing:1"}
+{"id":"AaKXz0jl_xx2wt1-lOQu","ts":"2026-12-23T12:58:05.316Z","from":"fixing","to":"fixed","stepId":"AaKXz0jl_xx2wt1-lOQu:fixed:2"}
+{"id":"AaKXz0jl_xx2wt1-lOQu","ts":"2026-12-23T12:58:05.324Z","from":"fixed","to":"reviewing","stepId":"AaKXz0jl_xx2wt1-lOQu:reviewing:3"}
+{"id":"AaKXz0jl_xx2wt1-lOQu","ts":"2026-12-23T12:58:09.594Z","from":"reviewing","to":"approved","note":"The diff correctly replaces parseFloat with Number.parseFloat on the two specified lines, with no other changes.","stepId":"AaKXz0jl_xx2wt1-lOQu:approved:4"}
+{"id":"AaKXz0jl_xx2wt1-lOQu","ts":"2026-12-23T12:58:13.566Z","from":"approved","to":"pr_open","stepId":"AaKXz0jl_xx2wt1-lOQu:pr_open:5"}
+{"id":"AaKXz0jl_xx2wt1-lOQu","ts":"2026-12-23T12:58:13.578Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0jl_xx2wt1-lOQu:gate_wait:6"}
+{"id":"AaKXz0jl_xx2wt1-lOQu","ts":"2026-12-23T12:59:06.388Z","from":"gate_wait","to":"merged","stepId":"AaKXz0jl_xx2wt1-lOQu:merged:7"}
+{"id":"AaKXz0lb_xx2wt1-lORq","ts":"2026-12-23T12:59:07.712Z","from":"queued","to":"triaged","note":"The code uses the global parseFloat directly and there is no indication of a local Number, parseInt, or parseFloat variable in scope.","stepId":"AaKXz0lb_xx2wt1-lORq:triaged:0"}
+{"id":"AaKXz0lb_xx2wt1-lORq","ts":"2026-12-23T12:59:08.992Z","from":"triaged","to":"fixing","stepId":"AaKXz0lb_xx2wt1-lORq:fixing:1"}
+{"id":"AaKXz0lb_xx2wt1-lORq","ts":"2026-12-23T12:59:15.945Z","from":"fixing","to":"fixed","stepId":"AaKXz0lb_xx2wt1-lORq:fixed:2"}
+{"id":"AaKXz0lb_xx2wt1-lORq","ts":"2026-12-23T12:59:15.953Z","from":"fixed","to":"reviewing","stepId":"AaKXz0lb_xx2wt1-lORq:reviewing:3"}
+{"id":"AaKXz0lb_xx2wt1-lORq","ts":"2026-12-23T12:59:20.182Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseFloat` with `Number.parseFloat` as required.","stepId":"AaKXz0lb_xx2wt1-lORq:approved:4"}
+{"id":"AaKXz0lb_xx2wt1-lORq","ts":"2026-12-23T12:59:23.814Z","from":"approved","to":"pr_open","stepId":"AaKXz0lb_xx2wt1-lORq:pr_open:5"}
+{"id":"AaKXz0lb_xx2wt1-lORq","ts":"2026-12-23T12:59:23.826Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0lb_xx2wt1-lORq:gate_wait:6"}
+{"id":"AaKXz0lb_xx2wt1-lORq","ts":"2026-12-23T13:00:16.337Z","from":"gate_wait","to":"merged","stepId":"AaKXz0lb_xx2wt1-lORq:merged:7"}
+{"id":"AaKXz0lb_xx2wt1-lORr","ts":"2026-12-23T13:00:18.004Z","from":"queued","to":"triaged","note":"The code uses the global parseFloat function without any local shadowing of Number, parseFloat, or parseInt, so replacing with Number.parseFloat is safe.","stepId":"AaKXz0lb_xx2wt1-lORr:triaged:0"}
+{"id":"AaKXz0lb_xx2wt1-lORr","ts":"2026-12-23T13:00:19.337Z","from":"triaged","to":"fixing","stepId":"AaKXz0lb_xx2wt1-lORr:fixing:1"}
+{"id":"AaKXz0lb_xx2wt1-lORr","ts":"2026-12-23T13:00:27.443Z","from":"fixing","to":"fixed","stepId":"AaKXz0lb_xx2wt1-lORr:fixed:2"}
+{"id":"AaKXz0lb_xx2wt1-lORr","ts":"2026-12-23T13:00:27.451Z","from":"fixed","to":"reviewing","stepId":"AaKXz0lb_xx2wt1-lORr:reviewing:3"}
+{"id":"AaKXz0lb_xx2wt1-lORr","ts":"2026-12-23T13:00:31.960Z","from":"reviewing","to":"approved","note":"The diff correctly replaces `parseFloat` with `Number.parseFloat` on the reported line without any other changes.","stepId":"AaKXz0lb_xx2wt1-lORr:approved:4"}
+{"id":"AaKXz0lb_xx2wt1-lORr","ts":"2026-12-23T13:00:35.802Z","from":"approved","to":"pr_open","stepId":"AaKXz0lb_xx2wt1-lORr:pr_open:5"}
+{"id":"AaKXz0lb_xx2wt1-lORr","ts":"2026-12-23T13:00:35.811Z","from":"pr_open","to":"gate_wait","stepId":"AaKXz0lb_xx2wt1-lORr:gate_wait:6"}
+{"id":"AaKXz0lb_xx2wt1-lORr","ts":"2026-12-23T13:01:28.870Z","from":"gate_wait","to":"merged","stepId":"AaKXz0lb_xx2wt1-lORr:merged:7"}
