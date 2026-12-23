@@ -1,5 +1,25 @@
 # 13 · The dashboard: paste a fork, watch the night
 
+> **Status (2026-12-21): built by Claude, not by Tirion,** at Mudit's request,
+> in `src/dashboard/` with tests in `test/dashboard/` (45 tests, about 96% line
+> coverage). `npm run dashboard`, or the `dashboard` service in
+> `docker-compose.yml`, serves it at http://localhost:4000. The README says so.
+> What is left for Tirion is only what the crew must write so the dashboard can
+> read it, in the steps that own it:
+> - step 02: append each move to `state/ledger-moves.jsonl` as one JSON line
+>   `{ id, ts, from, to, note?, stepId? }`;
+> - step 05: store SonarQube's `effort` on each ledger item;
+> - step 06: honour `allow.disabled` in `policy.yaml` (rules a person ticked off
+>   for tonight on the dashboard);
+> - step 09: wait for `state/target.json` when `TARGET_REPO` is empty, check
+>   `state/control.json` before each step (see "Stop and Resume" below), and at
+>   `RUN END` copy `state/ledger.json` and `state/ledger-moves.jsonl` into
+>   `runs/<night>/` so a finished night can be replayed;
+> - every event carries `agent`, `say` and `item` (step 01), and the kinds the
+>   dashboard reads: `RUN START`, `RUN END`, `RESTART`, `RESUME`, `STOP`,
+>   `HEARTBEAT`, `GATE` (with `status=OK|ERROR`), `MERGE`, `NEEDS YOU`, `CRASH`.
+> The rest of this prompt is the specification the dashboard was built to.
+
 ## Goal
 A person who has never seen this repo opens http://localhost:4000, pastes the
 link to their fork, and the night starts. Then they watch every agent's state
@@ -27,6 +47,10 @@ crew process, so it keeps working while the crew is killed and restarted.
   attempts and reason (step 02).
 - `state/run.json` and `runs/<RUN_ID>/summary.json` (step 09).
 - `state/sonar-history.jsonl`: the dashboard's own SonarQube snapshots (below).
+- Read every `.jsonl` file with `readJsonl` and every JSON file with `readJson`
+  (step 01): while the crew is being killed, the last line can be cut short and
+  a `.tmp` file can sit next to the real one. The dashboard shows the last good
+  state, never an error.
 
 ## Syncing with SonarQube
 The dashboard shows what SonarQube itself says, not what the crew believes.

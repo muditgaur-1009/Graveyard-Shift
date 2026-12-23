@@ -7,8 +7,10 @@ says so.
 
 ## How to run one step
 
-1. Start Tirion in this repo with Vortex on (`/config vortex`), so its SonarQube
-   checks run on every change.
+1. Start Tirion in this repo. Vortex (`/config vortex`) adds SonarQube checks
+   inside Tirion, but it needs a paid SonarQube plan and our free organization
+   does not have it (checked 2026-12-21). SonarQube Cloud still analyses every
+   push and pull request, and the quality gate is what decides.
 2. Paste the prompt, or point Tirion at the file:
    `Read docs/tirion-prompts/02-ledger.md and do it.` Plan mode first for the
    bigger steps (04, 05, 08, 09).
@@ -16,6 +18,30 @@ says so.
    `Tirion-Session: <id>` trailer.
 4. Export the session into `docs/tirion-sessions/` (proof for the judges).
 5. Push. Check that SonarQube's gate on `main` is green before the next step.
+
+## How we build now: tests first, small tasks (from 2026-12-21)
+
+Tirion runs on a local model (qwen3.5:9b through Ollama), which is free but
+struggles with a whole step at once. So each step is built like this:
+
+1. Claude writes the step's tests from the prompt: they are the specification
+   (the README says so). Each test file starts with a line saying who wrote it.
+2. Tirion gets one small task per source file: "make these tests pass by
+   changing only this file", with the exact failures pasted in. Tests,
+   `tsconfig.json` and `package.json` are off limits; anything Tirion changes
+   there is undone.
+3. Claude reviews the code against the prompt and the rules, then commits the
+   step with every `Tirion-Session:` id.
+
+`.env` is moved out of the repo while Tirion runs, so no token reaches a model.
+
+### Scope for the hackathon
+
+Must have (qualification and the core score): 01, 02, 03, 04, 05, 06, 08, 09,
+10, 11. Step 07 starts with only its no-model checks (empty diff, wrong file,
+size, shape, local rescan); the Tirion review run comes later if there is
+time. Later, if time allows: 12's chaos script (the trial night can be killed
+by hand), and 14 (`nf`). Step 13, the dashboard, is done (written by Claude).
 
 ## Order and owners
 
@@ -33,7 +59,7 @@ says so.
 | 10 | Reporter (Morning Report) | Shruti | Sun |
 | 11 | Plug test | Shruti | Sun |
 | 12 | Chaos, preflight, fork setup | Shruti | Sun |
-| 13 | Dashboard (paste a fork, preview, watch live, morning, replay) | Shruti | Mon |
+| 13 | Dashboard (paste a fork, preview, watch live, morning, replay) | Done (Claude) | Mon |
 | 14 | `nf` command line | Mudit | Mon |
 
 Step 13 needs 01, 02, 05, 06, 09 and 10; step 14 needs 13's `view.ts` and

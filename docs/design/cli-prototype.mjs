@@ -67,7 +67,7 @@ function buildNight() {
       add(1, 'FIXER', 'FIXER', it.id, `Tirion is writing the change${a > 1 ? ' (second try)' : ''}.`, `FIXER ${k} tirion start attempt=${a}`);
       if (it === crashAt && a === 1) {
         add(2, 'NIGHT', 'KILLED', it.id, 'The crew was killed mid-fix (pull-the-plug test).', 'PROCESS EXIT signal=SIGKILL');
-        add(.3, 'NIGHT', 'RESTART', it.id, 'Docker restarted the crew. 1 step replayed, 4 finished issues skipped, nothing done twice.', 'RESTART n=1 RESUME replayed=1 skipped_finished=4');
+        add(.3, 'NIGHT', 'RESTART', it.id, 'Docker restarted the crew. 1 step replayed, 4 finished issues skipped, nothing done twice.', 'RESTART n=1 cause=crash human_input=0 RESUME at=fix replayed=1 skipped_finished=4');
         add(.5, 'FIXER', 'FIXER', it.id, 'Picking up the interrupted fix from its checkpoint.', `FIXER ${k} tirion start attempt=1 replay=true`);
       }
       if (it.plan === 'needs') {

@@ -30,10 +30,38 @@ from the last checkpoint.
 - Each step moves the ledger (step 02) and logs a handoff line, for example
   `HANDOFF  S1481@row.js  fixer → reviewer`.
 
+## Resuming from exactly the same place
+- **Order of writes in every step:** do the step's work, move the ledger (with
+  the step's `stepId`), then let the runner write the checkpoint. A kill at any
+  point therefore leaves the ledger at most one step ahead of the checkpoint,
+  never behind; on resume that one step runs again and its ledger move is a
+  no-op (step 02's `stepId` rule).
+- **The checkpoint holds each finished step's output**, so later steps never
+  recompute it: `baseSha` from triage, the fix's diff hash and Tirion session
+  id, the review verdict, the PR number and `gateWaitSince` from the gate.
+- **Every step is safe to run twice.** Before its work, each step checks whether
+  its result already exists:
+  - *triage*: a verdict already in the ledger for this item is reused (the model
+    is not asked again);
+  - *fix*: if the worktree's diff hash equals the one in the checkpoint, the fix
+    is done; otherwise the fix was cut off, so `resetWorktree(worktree, baseSha)`
+    (step 04) first, then run Tirion again on a clean tree. A half-written
+    change is never reviewed, merged or built on;
+  - *review*: reads the worktree diff again; it changes nothing, so it can
+    simply run again;
+  - *gate*: the idempotency checks of step 08.
+- `runItem` logs `RESUME item=<id> at=<step> replayed=<0|1>
+  skipped_finished=<n>` whenever it resumes from a checkpoint.
+
 ## Tests
-With stub steps: a full run moves the item to `merged` (stub gate passes);
-kill simulation (throw inside `review`) then `runItem` again resumes at `review`
-and does not call `triage` or `fix` a second time (count calls).
+With stub steps: a full run moves the item to `merged` (stub gate passes). Then a
+kill simulation at each of these points, followed by `runItem` again, must end
+in the same final ledger as the run with no kill, with every finished step
+called exactly once (count calls):
+- inside each step (`triage`, `fix`, `review`, `gate`);
+- after a step's ledger move but before its checkpoint is written;
+- inside `fix` after the stub has written half its edit: the resumed fix starts
+  from a reset worktree, and the final file has the edit exactly once.
 
 ## Done means
 `npm run check` passes.

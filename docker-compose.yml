@@ -44,6 +44,30 @@ services:
       - ./config/tirion/user-settings.toml:/home/node/.tirion/config/user-settings.toml:ro
     stop_grace_period: 30s
 
+  # The dashboard at http://localhost:4000: paste a fork, preview, start, watch.
+  # It only reads the crew's files; it writes state/target.json, state/control.json
+  # and the `disabled:` line of policy.yaml when a person asks. runs/ is read-only.
+  dashboard:
+    image: night-freight-crew:dev
+    command: ["node", "src/dashboard/main.ts"]
+    init: true
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DASHBOARD_HOST: 0.0.0.0
+      DASHBOARD_PORT: "4000"
+      OLLAMA_HOST: ${CREW_OLLAMA_HOST:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:4000:4000"
+    volumes:
+      - ./runs:/home/node/app/runs:ro
+      - ./state:/home/node/app/state
+      - ./policy.yaml:/home/node/app/policy.yaml
+
   ollama:
     image: ollama/ollama:0.40.22
     profiles: ["ollama"]

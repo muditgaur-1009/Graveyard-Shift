@@ -17,7 +17,9 @@ written from ledger facts only, so it cannot invent work.
      and link each); What changed (PR link, rule, lines, gate, Tirion cost);
      Scoreboard (issues and coverage before and after, gate status); What went
      wrong (failed attempts, rejections, gate failures, every kill and resume
-     with times); Cost and time; Suggested plan for tonight.
+     with times, each restart's cause and `human_input=0`, and
+     `repeatedFinishedSteps`, which must read 0); Cost and time; Suggested plan
+     for tonight.
   4. If `DISCORD_WEBHOOK_URL` is set, post the headline, the Needs you list and
      the report path.
 - Every number links to its source (PR, SonarQube page, or log line number).

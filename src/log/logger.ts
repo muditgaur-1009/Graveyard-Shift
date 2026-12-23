@@ -18,7 +18,7 @@ export type LogFields = {
   target?: string;
   duration?: string;
   restarts?: number;
-  human_input?: number;
+  human_input?: number | string;
   human_inputs?: number;
   n?: number;
   cause?: string;

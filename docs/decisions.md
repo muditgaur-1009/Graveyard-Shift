@@ -2,6 +2,105 @@
 
 A few lines per choice: what we chose, why, and what we gave up. Newest first.
 
+## 2026-12-23 · Claude wrote most of the crew, and the run moved to OpenRouter
+
+**Chose:** on the last day Claude wrote the ledger, the Omega workflow, the
+Gatekeeper and the Night Manager. Tirion's logging and file modules are used as
+they are, and Tirion writes every fix on the fork. The official run uses
+`openrouter:qwen/qwen3-coder-next` for Omega's agents and for Tirion.
+
+**Why:** Tirion on qwen3.5:9b needed hours for one small module, and the 6-hour run
+had to start by 17:57 to fit before the deadline. Tirion made a fix in 12 seconds
+on the hosted model, for about one cent.
+
+**Gave up:** Tirion as the author of the crew, and the larger plan in the prompts (a
+coverage lane, the CLI, a stubbed plug test). The README says who wrote what.
+
+## 2026-12-21 · Claude wrote the dashboard; Tirion writes the crew
+
+**Chose:** Mudit asked for a working dashboard now, written by Claude, while
+Tirion builds the crew (steps 01–12) from the prompts. The dashboard is
+`src/dashboard/` (node:http, no framework, no new dependency) with 45 tests:
+- it only reads what the crew writes (`runs/<night>/events.jsonl`,
+  `state/ledger.json`, `state/ledger-moves.jsonl`, `state/run.json`), and
+  writes `state/target.json` (Start), `state/control.json` (Stop, Resume) and
+  the `disabled:` line of `policy.yaml` (unticking a rule between nights);
+- it checks a fork against the real GitHub and SonarQube Cloud, previews the
+  night as a dry run through `policy.yaml`, and takes its own SonarQube
+  snapshots every 5 minutes into `state/sonar-history.jsonl` (never into
+  `runs/`, which is evidence);
+- one view model, `view.ts`, runs on the server, in tests and in the browser
+  (Node strips its types), so live view and replay cannot disagree;
+- tokens never leave the server: every response is scrubbed, POSTs need the
+  page's own Origin and JSON, and the page has a strict Content Security
+  Policy (so the prototype's inline styles became classes).
+
+**Why:** the team wanted a usable dashboard before the crew exists. Tirion
+stays the main build tool: it writes every agent, the ledger, the checkpoints
+and the Night Manager, which is what the judges score. The README lists the
+dashboard under Claude.
+
+**Gave up:** Tirion authorship of the dashboard, and the `nf` CLI for now.
+
+## 2026-12-21 · The safe-fix policy fits the fork
+
+**Chose:** `policy.yaml` version 2, built from the fork's first real SonarQube
+analysis (198 open issues, 20 rules) and checked against Tabulator's code:
+- **Allowed:** S7773 only for `parseInt` and `parseFloat` → `Number.parseInt`
+  and `Number.parseFloat` (49 issues). These are the same function objects
+  (`Number.parseInt === parseInt`), so behaviour cannot change. Kept for new
+  code, as deletions only: S1481, S1128, S1854, S4165.
+- **Report only, with the reason, for a person:** S7773 for `isNaN` and
+  `isFinite` (34; `Number.isNaN("abc")` is false where `isNaN("abc")` is
+  true), S3403 (9 likely real bugs), S128, S905 (one is a deliberate
+  `input.scrollHeight;` that forces a layout), S6671, S7727, S9383, S8786.
+- **Dropped:** S3504 (`var` → `let` changes scope), S1126 and S1488 (rewrites,
+  not deletions; the model changed nothing on S1126 in the trial).
+- Every allowed rule names a `shape` (`rename-call` or `delete-only`) that the
+  Reviewer checks without a model, plus a one-sentence `fix` that is the only
+  change Tirion may make. The Reviewer also rescans the file locally with
+  `eslint-plugin-sonarjs` (SonarSource's own rules; it also needs `typescript`
+  and `ts-api-utils` installed next to it) before any model review.
+
+**Why:** a trial on Tabulator (4 issues, qwen3.5:9b, all exit 0, all 576 tests
+green) gave 1 correct fix, 2 behaviour changes and 1 empty change. Tests did
+not catch them; the shape and rescan checks catch all three.
+
+**Gave up:** volume. About 49 fixable issues instead of 198, plus the coverage
+lane. The night still fills 6 hours: one PR per issue, each waiting for
+SonarQube's pull request analysis.
+
+## 2026-12-21 · Restarts resume from exactly the same place, and the official run has no chaos
+
+**Chose:** before Tirion builds steps 01 to 12, the prompts now say exactly how
+a restart resumes:
+- one truth per question: the ledger for an item's state, its checkpoint for
+  the next step; every ledger move carries a step id, so a replayed step
+  changes nothing;
+- the fix step resets the worktree before running again, so a half-made edit
+  is never reviewed or merged;
+- in-flight work finishes before anything new starts;
+- every counter that matters (spend, restarts, human inputs, Scout time, Stop)
+  lives on disk;
+- a kill's debris (cut-short log lines, git lock files, an orphan Tirion) is
+  cleared on start-up;
+- an issue that crashes the crew 3 times is left for a person, so the night
+  cannot loop;
+- the plug test kills at every step (`--all`), not only mid-fix.
+
+The official 6-hour run has no deliberate kills (`OFFICIAL_RUN=1` stops
+`chaos.sh`); a trial night with chaos is committed alongside it. Every restart
+logs its cause and `human_input=0`. A night guard keeps the Mac awake and
+records power, Ollama and the container every 5 minutes.
+
+**Why:** the rules count a run as unattended when no person touches it, and
+the event's own sample log shows a crash and resume. A crash recovered by
+Docker is fine; a kill we scheduled inside the official run could be read as
+staged, and a sleeping Mac leaves a gap in the 6 hours.
+
+**Gave up:** "survived 5 kills" inside the official run's log. The trial night
+and the plug test show it instead.
+
 ## 2026-12-21 · The project is called Night Freight
 
 **Chose:** Night Freight, picked by Mudit, in place of Graveyard Shift. The

@@ -1,5 +1,9 @@
 # Tirion sessions
 
-Proof that Tirion built this project. After each build step, export the session
-here as `NN-<step>-<session id>.md` (or the format Tirion's export gives), and
-put the same id in the commit's `Tirion-Session:` trailer.
+Exports of the Tirion sessions whose code is in this repository. Open the HTML
+files in a browser.
+
+- `01-*`: logging, secret scrubbing, timestamps and crash-safe file code (`src/log/`, `src/state/`)
+- `02-cost.html`: the cost module (`src/crew/cost.ts`) and its tests, also shown in the demo video
+
+Every fix on the fork also names its Tirion session, in the pull request and the commit.

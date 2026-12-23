@@ -1,26 +1,81 @@
-# Safe-fix policy: the Triage agent reads this before any item reaches Tirion.
-# STARTER VALUES. On day 2, replace allow.rules with rule keys picked from the
-# fork's real SonarQube issues (Issues tab > Rule facet), and record why in
-# docs/decisions.md.
+# Safe-fix policy: the Triage agent reads this before any item reaches Tirion,
+# and the Reviewer checks every diff against it.
+#
+# Picked from the fork's real SonarQube issues (muditgaur-1009_tabulator, first
+# analysis 2026-12-21: 198 open issues, 20 rules). Each allowed rule was checked
+# against Tabulator's code, not chosen by its name. Why each rule is in or out:
+# docs/decisions.md, "The safe-fix policy fits the fork".
 
-version: 1
+version: 2
 
 allow:
-  # Rules the crew may fix by itself. Keep them mechanical and behavior-neutral.
+  # Rules the crew may fix by itself. Every entry says:
+  #   only_messages  the fix is allowed only when SonarQube's message contains one
+  #                  of these strings (omit = every message of the rule);
+  #   shape          what a correct diff looks like, checked by the Reviewer
+  #                  without a model before anything else:
+  #                    rename-call  every changed line differs from the original
+  #                                 only by the replacement named in `fix`;
+  #                    delete-only  lines are only removed, and only lines of
+  #                                 the statement SonarQube reported;
+  #   fix            one sentence that goes into Tirion's prompt as the only
+  #                  change it may make.
   rules:
-    - javascript:S1481 # unused local variable
-    - javascript:S1128 # unused import
-    - javascript:S1854 # useless assignment (dead store)
-    - javascript:S3504 # var instead of let/const
-    - javascript:S1488 # local variable returned right after it is assigned
-    - javascript:S1126 # if-then-else that only returns a boolean literal
+    - rule: javascript:S7773
+      only_messages: ["`Number.parseInt` over `parseInt`", "`Number.parseFloat` over `parseFloat`"]
+      shape: rename-call
+      fix: >-
+        Replace the global parseInt or parseFloat call on the reported line with
+        Number.parseInt or Number.parseFloat, keeping every argument as it is.
+      why: Number.parseInt === parseInt and Number.parseFloat === parseFloat (same
+        function object), so behaviour cannot change. 49 issues on the fork.
+
+    # Not found on the fork today, kept for new code. Deletions of statements
+    # that do nothing; the Tabulator trial showed a model will rewrite instead of
+    # delete unless the shape is enforced.
+    - rule: javascript:S1481 # unused local variable
+      shape: delete-only
+      fix: Delete the unused variable's declaration; change nothing else.
+    - rule: javascript:S1128 # unused import
+      shape: delete-only
+      fix: Delete the unused import; change nothing else.
+    - rule: javascript:S1854 # useless assignment (dead store)
+      shape: delete-only
+      fix: Delete the useless assignment; do not rewrite the surrounding code.
+    - rule: javascript:S4165 # redundant assignment (value already held)
+      shape: delete-only
+      fix: Delete the redundant assignment; change nothing else.
+
   max_severity: MAJOR # BLOCKER and CRITICAL go to "Needs you"
   issue_types: [CODE_SMELL, BUG]
 
 report_only:
-  # Listed in the Morning Report with a note, never changed.
+  # Listed in the Morning Report with the reason, never changed by the crew.
   issue_types: [VULNERABILITY, SECURITY_HOTSPOT]
   public_api_changes: true
+  rules:
+    - rule: javascript:S7773
+      only_messages: ["`Number.isNaN` over `isNaN`", "`Number.isFinite` over `isFinite`"]
+      why: Number.isNaN and Number.isFinite do not convert strings, so the result
+        changes (isNaN("abc") is true, Number.isNaN("abc") is false). 34 issues.
+    - rule: javascript:S3403
+      why: Strict equality between different types; SonarQube says the check is
+        always true or false, so it is probably a real bug that needs a person.
+    - rule: javascript:S128
+      why: A switch case falls through. Often on purpose; adding a break changes
+        behaviour.
+    - rule: javascript:S905
+      why: Some of these "useless" statements are on purpose, such as reading
+        input.scrollHeight to force a layout before resizing a textarea.
+    - rule: javascript:S6671
+      why: Rejecting with an Error instead of a string changes what callers
+        receive.
+    - rule: javascript:S7727
+      why: Wrapping a callback stops it receiving the index and array arguments.
+    - rule: javascript:S9383
+      why: Handling a promise changes error behaviour.
+    - rule: javascript:S8786
+      why: Rewriting a regular expression needs a person and tests for it.
 
 never_touch:
   # Paths the crew must not edit, in globs. Tirion hooks block these too.
@@ -29,10 +84,14 @@ never_touch:
   - "**/pnpm-lock.yaml"
   - ".github/**"
   - "**/*.config.{js,cjs,mjs,ts}"
+  - "build/**"
+  - "dist/**"
+  - "examples/**"
   - "scripts/release*"
 
 fix_lane:
   require_tests_for_file: true # a file without tests goes to the coverage lane first
+  edit_tests: false # the fix lane never edits test files
 
 coverage_lane:
   enabled: true
@@ -41,7 +100,7 @@ coverage_lane:
 
 limits:
   max_changed_lines: 40
-  max_files_per_pr: 3
+  max_files_per_pr: 1
   one_rule_one_file_per_pr: true
   attempts_per_item: 2 # then "Needs you" with the reason
   gate_wait_minutes: 20

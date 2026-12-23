@@ -576,7 +576,7 @@ function buildNight(fork) {
       if (it === crashAt && a === 1) {
         const fin = queue.indexOf(it);
         add(2, 'NIGHT', 'KILLED', it.id, 'The crew was killed in the middle of a fix (the pull-the-plug test).', 'PROCESS EXIT signal=SIGKILL', 'bad');
-        add(.3, 'NIGHT', 'RESTART', it.id, `Docker restarted the crew by itself. It reloaded its checkpoints: 1 unfinished step will run again, ${fin} finished issues are skipped, nothing is done twice.`, `RESTART n=1 RESUME replayed=1 skipped_finished=${fin}`, 'sys');
+        add(.3, 'NIGHT', 'RESTART', it.id, `Docker restarted the crew by itself. It reloaded its checkpoints: 1 unfinished step will run again, ${fin} finished issues are skipped, nothing is done twice.`, `RESTART n=1 cause=crash human_input=0 RESUME item=${it.id} at=fix replayed=1 skipped_finished=${fin}`, 'sys');
         add(.5, 'FIXER', 'FIXER', it.id, 'Picking up the interrupted fix from its checkpoint. Tirion starts this step again.', `FIXER ${k} tirion start attempt=1 replay=true`);
       }
       const lines = it.lane === 'coverage' ? '+64 lines in 1 new test file' : '-1 line in 1 file';

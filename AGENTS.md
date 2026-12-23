@@ -12,8 +12,7 @@ build order is in `docs/tirion-prompts/`.
 | `npm run check` | Typecheck, then all tests with coverage. Must pass before every commit. |
 | `npm test` | Tests only; writes `coverage/lcov.info` for SonarQube. |
 | `npm run doctor` | Checks Node, Ollama, the model, Tirion, git, gh, disk and `.env`. |
-| `npm run night` | Starts the Night Manager (the crew). |
-| `npm run plug-test` | Kill-and-resume test; `PLUG_TEST_STUB=1` needs no keys. |
+| `npm run night` | Starts the crew through `scripts/night.sh`, which brings it back after a crash. |
 
 ## Language and style
 

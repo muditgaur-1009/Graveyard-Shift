@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Freight dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">NF</span>
+      <span class="bname">Night Freight</span>
+      <span class="bsub">Overnight debt service</span>
+    </div>
+    <span id="clock" class="clock" title="Night clock">--:--</span>
+    <div id="pill" class="pill"><span class="dot"></span><span id="pillText">Ready</span></div>
+    <button id="notify" class="small" aria-pressed="false" title="Get a desktop notification when an issue needs you or the night ends">Notify me</button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Dashboard pages" id="tabs"></div>
+</header>
+
+<main>
+<section class="panel" data-panel="home" role="tabpanel" aria-labelledby="tab-home">
+  <div class="band hero" id="hero">
+    <div class="wrap">
+      <div class="intro">
+        <h1>Paste a fork.<br>Wake up to merged fixes.</h1>
+        <p class="lede">Night Freight works through the SonarQube issues you allow, writes tests for your weakest files, and merges a change only after SonarQube passes its pull request.</p>
+        <dl class="notes">
+          <div><dt>Who writes the code</dt><dd>Tirion, every change. Nothing merges without a green SonarQube gate.</dd></div>
+          <div><dt>If it crashes</dt><dd>The crew restarts by itself and never repeats finished work.</dd></div>
+          <div><dt>In the morning</dt><dd>A report, and a pull request ready for the original project.</dd></div>
+        </dl>
+      </div>
+      <div class="side">
+        <form id="setup" class="card" novalidate>
+          <div class="steps" id="stepsBar"><span class="on">Fork</span><span>Preview</span><span>Start</span><span>Running</span></div>
+          <div id="stage1">
+            <label class="big" for="forkUrl">Your fork on GitHub</label>
+            <div class="row">
+              <input id="forkUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://github.com/you/tabulator">
+              <button id="checkBtn" class="primary" type="submit">Check and preview</button>
+            </div>
+            <div id="err" class="err" role="alert"></div>
+            <ul id="checks" class="checks" aria-live="polite"></ul>
+            <p class="note row m0 mt14"><button type="button" id="sampleBtn" class="small" hidden>Use my fork</button> <span>The checks ask GitHub, SonarQube Cloud and your local models. Nothing is changed until you start the night.</span></p>
+          </div>
+          <div id="stage2" hidden>
+            <h3>Preview of tonight</h3>
+            <p class="note m0 mt6">A dry run: the Scout asked SonarQube and Triage checked the policy, but nothing was changed. Untick a rule to leave it alone tonight; your choice is saved to <code>policy.yaml</code>.</p>
+            <div class="est" id="est"></div>
+            <div class="scroll"><table class="rules"><thead><tr><th>Fix</th><th>Rule</th><th class="num">Issues</th><th class="num">Debt</th></tr></thead><tbody id="rules"></tbody></table></div>
+            <div class="row mt18">
+              <button id="startBtn" class="primary" type="button">Start the night</button>
+              <button id="backBtn" type="button">Change fork</button>
+            </div>
+            <details class="mt12"><summary id="reportSum">Left for a person</summary><div id="reportList" class="note"></div></details>
+            <p class="note m0 mt10">Once it starts, leave it alone until morning: the hackathon counts only unattended hours.</p>
+          </div>
+          <div id="stage3" hidden>
+            <div class="ctl">
+              <div>
+                <div class="forkline"><span id="ctlDot" class="dot"></span><b id="forkName"></b><a id="forkLink" href="#" class="note">open on GitHub</a></div>
+                <p id="ctlState" class="ctl-state">Running</p>
+              </div>
+              <div class="row">
+                <button id="stopBtn" type="button" class="danger">Stop</button>
+                <button id="resumeBtn" type="button" class="primary" hidden>Resume</button>
+                <button id="newBtn" type="button" class="primary" hidden>Start a new night</button>
+              </div>
+            </div>
+            <div class="timeline">
+              <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+              <div class="ticks" id="ticks" aria-hidden="true"><span>23:00</span><span>01:00</span><span>03:00</span><span>05:30</span></div>
+            </div>
+            <p id="ctlNote" class="note m0 mt8">Stop lets the current step finish writing, then waits. Resume continues from the last checkpoint, so nothing is done twice. Each press is logged as a human input.</p>
+          </div>
+        </form>
+        <div id="figs" class="figs" hidden></div>
+      </div>
+    </div>
+  </div>
+  <div class="band pt12" id="homeNow" hidden>
+    <div class="wrap">
+      <div id="banner" class="banner" role="status"></div>
+      <section aria-labelledby="boardTitle">
+          <div class="boardhead"><h2 id="boardTitle">Departures</h2><span class="note">Each issue is a departure. The platform is the agent holding it. Select one for its history.</span></div>
+          <div class="scroll"><table class="board"><thead><tr><th>Time</th><th>Issue</th><th>File</th><th>Platform</th><th>Remarks</th></tr></thead><tbody id="board"></tbody></table></div>
+          <div class="row mt12"><button class="small" data-go="issues">See every issue</button></div>
+      </section>
+      <div class="home2">
+        <section aria-labelledby="nowTitle">
+          <h2 id="nowTitle">Right now</h2>
+          <p class="m0" id="nowCur"></p>
+          <div id="nowPipe" class="pipe"></div>
+          <div class="row mt24"><button class="small" data-go="crew">See the crew and flow</button></div>
+        </section>
+        <section aria-labelledby="feedTitle">
+          <h2 id="feedTitle">Latest events</h2>
+          <div id="nowFeed" class="feed" aria-live="polite"></div>
+          <div class="row mt12"><button class="small" data-go="log">Open the full log</button></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel band" data-panel="crew" role="tabpanel" aria-labelledby="tab-crew" hidden>
+  <div class="wrap">
+    <div class="head2"><div><h2>The crew right now</h2><p class="note">Seven agents, one job each. The amber one is working.</p></div></div>
+    <div id="agents" class="agents"></div>
+    <h3 class="mt32" id="curTitle">Current issue</h3>
+    <p id="curMsg" class="muted m0 mt6">No issue yet. The Scout starts by asking SonarQube what is open on your fork.</p>
+    <div id="pipe" class="pipe"></div>
+    <p id="why" class="why" hidden></p>
+    <div class="head2 mt48"><div><h2>How the work is flowing</h2><p class="note">A line map of tonight. Each line grows thicker as more issues travel it, and a dot runs along it when one does. Hover over or focus a station to see what that agent does.</p></div></div>
+    <div class="flowwrap"><svg id="flow" role="img" aria-label="Agent flow: how many issues passed between each pair of agents tonight"></svg></div>
+    <div class="legendline" aria-hidden="true"><span><i class="sw-accent"></i>Main line, Scout to Merged</span><span><i class="sw-info"></i>Retry, back to the Fixer</span><span><i class="sw-bad"></i>Stops here: skipped or needs you</span></div>
+  </div>
+</section>
+
+<section class="panel band" data-panel="sonar" role="tabpanel" aria-labelledby="tab-sonar" hidden>
+  <div class="wrap">
+    <div class="head2"><div><h2>Checked against SonarQube</h2><p class="note">These numbers come from SonarQube itself, synced every 5 minutes and after every merge.</p></div></div>
+    <div class="sync" id="sync"><span class="muted">Not synced with SonarQube yet. The first sync happens when the night starts.</span></div>
+    <div class="charts">
+      <div class="chart" id="cOut">
+        <h3>Issues finished tonight</h3>
+        <div class="legend"><span><i class="sw-s1"></i>Merged</span><span><i class="sw-s2"></i>Skipped</span><span><i class="sw-s3"></i>Needs you</span></div>
+        <svg aria-label="Issues finished over the night"></svg><div class="tip"></div>
+      </div>
+      <div class="chart" id="cOpen">
+        <h3>Open issues on your fork</h3>
+        <div class="legend"><span>SonarQube, main branch</span></div>
+        <svg aria-label="Open SonarQube issues over the night"></svg><div class="tip"></div>
+      </div>
+      <div class="chart" id="cDebt">
+        <h3>Tech debt removed</h3>
+        <div class="legend"><span>SonarQube's own estimate of fix time, in minutes</span></div>
+        <svg aria-label="Tech debt removed over the night"></svg><div class="tip"></div>
+      </div>
+    </div>
+    <details><summary>Show these numbers as a table</summary>
+      <div class="scroll"><table class="list"><thead><tr><th>Time</th><th class="num">Merged</th><th class="num">Skipped</th><th class="num">Needs you</th><th class="num">Open issues</th><th class="num">Coverage</th><th class="num">Debt removed</th></tr></thead><tbody id="numTable"></tbody></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="panel band" data-panel="issues" role="tabpanel" aria-labelledby="tab-issues" hidden>
+  <div class="wrap">
+    <div class="head2"><div><h2>Every issue tonight</h2><p class="note">Select a row for its full history, the reason for each decision, and its links.</p></div></div>
+    <div class="tools" id="stateFilter" role="toolbar" aria-label="Filter issues"></div>
+    <div class="scroll">
+      <table class="list click">
+        <thead><tr><th>Issue</th><th>Lane</th><th>State</th><th class="num">Tries</th><th class="num">Debt</th><th>Pull request</th></tr></thead>
+        <tbody id="items"><tr><td colspan="6" class="muted">The list fills in when the Scout reports.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="panel band" data-panel="log" role="tabpanel" aria-labelledby="tab-log" hidden>
+  <div class="wrap">
+    <div class="head2"><div><h2>Live log</h2><p class="note">Plain words for people, the raw log for proof. Secrets are scrubbed before anything is written.</p></div></div>
+    <div class="tools" role="toolbar" aria-label="Log view">
+      <button id="viewPlain" class="small" aria-pressed="true">Plain words</button>
+      <button id="viewRaw" class="small" aria-pressed="false">Raw log</button>
+      <button id="follow" class="small" aria-pressed="true">Follow</button>
+      <button id="download" class="small">Download</button>
+      <input id="logSearch" type="search" placeholder="Search the log" aria-label="Search the log">
+    </div>
+    <div class="tools" id="filters" role="toolbar" aria-label="Filter by agent"></div>
+    <div id="log" class="log" aria-live="off"></div>
+  </div>
+</section>
+
+<section class="panel band" data-panel="morning" role="tabpanel" aria-labelledby="tab-morning" hidden>
+  <div class="wrap">
+    <div class="head2"><div><h2>Morning</h2><p class="note">Ready when the night ends: what changed, and a pull request for the original project.</p></div></div>
+    <div id="mEmpty" class="card muted">Nothing yet. When the night ends, the Morning Report and the pull request for the original project appear here.</div>
+    <div id="mFull" class="morning" hidden>
+      <div class="card">
+        <h3>Tech debt removed tonight</h3>
+        <div class="big" id="mDebt">0 min</div>
+        <p class="m0 mt14" id="mLine"></p>
+        <div class="row mt18">
+          <button class="small" id="mReport">Open the Morning Report</button>
+          <button class="small" id="mReplay">Replay this night</button>
+        </div>
+        <p class="note m0 mt14">Needs you: <span id="mNeeds"></span></p>
+      </div>
+      <div class="card">
+        <h3>Give the fixes back to the original project</h3>
+        <p class="note m0 mt6 mb12">A ready-made pull request description. You review it and open the pull request yourself: the crew never pushes to someone else's repository.</p>
+        <textarea id="mPR" readonly aria-label="Pull request description for the original project"></textarea>
+        <div class="row mt12">
+          <button class="small primary" id="mCopy">Copy the description</button>
+          <a class="btnlink small" id="mCompare" href="#">Open the compare page on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel band" data-panel="nights" role="tabpanel" aria-labelledby="tab-nights" hidden>
+  <div class="wrap">
+    <div class="head2"><div><h2>Past nights</h2><p class="note">Every night keeps its log in <code>runs/</code>. Replay one to show it in a demo, minute by minute.</p></div></div>
+    <div id="nightList" class="scroll"></div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap row between">
+    <p class="note m0" id="footNote">Live: reads <code>runs/&lt;night&gt;/events.jsonl</code>, <code>state/ledger.json</code> and SonarQube Cloud, and updates as the crew writes.</p>
+    <div class="row" role="toolbar" aria-label="Replay speed" id="replayBar" hidden>
+      <span class="note" id="replayNote">Replay</span>
+      <button class="spd small" data-s="1" aria-pressed="false">1×</button>
+      <button class="spd small" data-s="4" aria-pressed="false">4×</button>
+      <button class="spd small" data-s="15" aria-pressed="true">15×</button>
+      <button class="small" id="liveBtn">Back to live</button>
+    </div>
+  </div>
+</footer>
+
+<dialog id="drawer" aria-labelledby="dTitle">
+  <div class="row between top nowrap">
+    <h3 class="dtitle" id="dTitle"></h3>
+    <button id="dClose" class="small">Close</button>
+  </div>
+  <p id="dMsg" class="muted mono"></p>
+  <dl id="dFacts" class="facts"></dl>
+  <h3 class="mt18">History</h3>
+  <ul id="dHist" class="hist"></ul>
+  <p class="note">From the terminal: <code id="dCli"></code></p>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+</body>
+</html>

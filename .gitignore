@@ -9,7 +9,7 @@ coverage/
 .scannerwork/
 
 # Machine state (the ledger and checkpoints live here; runs/ is committed after a night)
-state/
+/state/
 work/
 .tirion-home/
 

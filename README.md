@@ -3,147 +3,122 @@
 **Your tech debt leaves on the overnight freight. You wake up to SonarQube-passed
 pull requests, plus a short list of what needs you.**
 
-An Omega crew works through a real open-source fork overnight: it fixes
-SonarQube issues that a safe-fix policy allows, and writes tests for the
-least-covered files. Tirion writes every change. Nothing merges until SonarQube
-passes the pull request.
+![Night Freight's dashboard during the 6-hour run: tech debt removed, merged fixes, and every issue as a departure on a board](docs/images/dashboard-home.png)
+
+An [Omega](https://github.com/future-agi/omega) crew works through a real
+open-source fork while nobody watches. It reads the fork's SonarQube issues, takes
+only the ones a strict policy allows, has [Tirion](https://github.com/tirioncode/tirion)
+write each fix, and merges a pull request only after SonarQube passes it.
 
 Built for the WeMakeDevs Night Shift hackathon (Sonar × Future AGI), December 2026.
 
-> Morning Report screenshot goes here after the official run.
-
 | | |
 | --- | --- |
-| Demo video | _link after Dec 22_ |
-| SonarQube: this repo | _link_ |
-| SonarQube: the target fork | _link_ |
-| The 6-hour run log | `runs/<night>/night-shift.log` _(after Dec 20)_ |
-| Morning Report | `runs/<night>/morning-report.html` |
-| Merged PRs on the fork | _link_ |
+| Pull requests the crew merged | [on the fork](https://github.com/muditgaur-1009/tabulator/pulls?q=is%3Apr+is%3Amerged) of [Tabulator](https://github.com/tabulator-tables/tabulator) |
+| SonarQube: this repo | [muditgaur-1009_Graveyard-Shift](https://sonarcloud.io/project/overview?id=muditgaur-1009_Graveyard-Shift) |
+| SonarQube: the fork | [muditgaur-1009_tabulator](https://sonarcloud.io/project/overview?id=muditgaur-1009_tabulator) |
+| The 6-hour run | `runs/2026-12-23-official/`, 23 December, 17:54 to 23:55 IST; added when it ends |
 
-## How we meet the scorecard
-
-| Criterion | What we built | Proof |
-| --- | --- | --- |
-| Tirion and SonarQube (25) | Every crew file written in Tirion with Vortex on; agents fix real issues on a real fork | `docs/tirion-sessions/`; issues before and after; green gate on both projects |
-| Omega (25) | Seven agents with one job each; one checkpointed Omega workflow per item | Handoff lines in the log; chaos run with 0 repeated steps; `npm run plug-test` |
-| Tools working together (20) | Omega hands every change to Tirion; the Gatekeeper merges only on a passing PR gate | One ledger line per merge with gate status and Tirion session id |
-| Real-world usefulness (20) | Safe-fix policy, test-only coverage lane, a "Needs you" queue | PRs a maintainer could accept; a report that admits failures |
-
-## Architecture
+## How it works
 
 ```
-SonarQube ──► Scout ──► Triage ──► Fixer ──► Reviewer ──► Gatekeeper ──► merge
- (issues,      (queue)   (policy +   (Tirion)  (Tirion,     (PR, waits for
-  coverage)               Ollama)               read-only)   CI + PR gate)
-                     Night Manager: queue, budget, clock, heartbeat
-                     Reporter: Morning Report from the ledger
+SonarQube ─► Scout ─► Triage ─► Fixer ─► Reviewer ─► Gatekeeper ─► merged
+             policy    Omega     Tirion   checks +    pull request,
+             .yaml     agent              Omega agent SonarQube gate
 ```
 
-Each item runs as its own Omega workflow with write-through checkpoints. A
-ledger records every state change atomically, and every outside effect checks
-before it acts, so a kill at any moment loses nothing and repeats nothing.
+1. **Scout** reads the fork's open issues and keeps only those `policy.yaml` allows.
+2. **Triage**, an Omega agent, sees the code around the issue and says whether the
+   fix is safe. If not, the item is skipped with its reason.
+3. **Fixer** gives the item to Tirion, headless, in its own git worktree.
+4. **Reviewer** does not trust "done". Without a model it checks that only the
+   reported lines changed, in exactly the allowed way, and that the unit tests
+   pass. Then a second Omega agent reads the diff. Two refusals and the item waits
+   for a person.
+5. **Gatekeeper** opens the pull request, waits for SonarQube's quality gate, and
+   merges only if it passes.
+6. **Night Manager** owns the queue and the clock; **Reporter** writes the morning report.
+
+![The crew's work as a line map, from Scout to Merged](docs/images/dashboard-flow.png)
+
+**Crash safety.** Each issue is one Omega workflow. Its checkpoint is on disk
+before the next step starts, and a ledger records every state change. After a
+crash `scripts/night.sh` restarts the crew, which throws away any half-made edit
+and resumes the same issue. Pushes, pull requests and merges first check whether
+they already happened.
 
 ## Quickstart
 
-You need Node 22.18+, Docker Desktop and Ollama.
+You need Node 22.18+, git, Tirion, and either Ollama or an OpenRouter key.
 
 ```bash
-./scripts/setup.sh
+npm ci
+cp .env.example .env     # then fill in the SonarQube and GitHub values for your fork
+npm run doctor           # checks the setup
+npm run dashboard        # http://localhost:4000: check a fork, preview the night, watch it
+npm run night            # starts the crew; it runs until NIGHT_STOP_AT
 ```
 
-It creates `.env` and the Tirion settings file, pulls the Omega model into
-Ollama, installs packages, builds the crew image and runs the health check. Then:
+- `GITHUB_TOKEN` needs *Contents* and *Pull requests* (read and write) on the fork only.
+- `OMEGA_MODEL` picks the agents' model, for example `ollama:gemma4:latest` or
+  `openrouter:qwen/qwen3-coder-next`. Tirion's model is set with `tirion auth login --setup`.
+- `docker-compose.yml` has the same crew and dashboard as services. The official
+  run used `npm run night`'s script directly on a Mac, not Docker.
 
-1. **Fill in `.env`**: SonarQube and GitHub values for the fork. Every variable
-   is explained there.
-2. **Install Tirion on your machine** (to build the code):
-   ```bash
-   curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh
-   ```
-   The crew's container has its own Tirion already.
-3. **Choose Tirion's model** in `config/tirion/user-settings.toml` (`[roles]`):
-   `local` runs on Ollama for free; for a hosted provider run
-   `docker compose run --rm crew tirion auth login --setup`.
-4. **Check everything, inside the container:**
-   ```bash
-   docker compose run --rm crew node src/doctor/cli.ts --live
-   ```
-5. **Start the night:**
-   ```bash
-   docker compose up -d crew
-   ```
-   Watch it with `npm run logs`.
+## Judge guide: pull the plug
 
-   _Coming with build steps 13 and 14:_ `docker compose up -d` also starts a
-   dashboard at http://localhost:4000. Paste your fork's link, preview the night
-   (which rules, how many issues, how much tech debt) and start it. Then watch
-   each agent live, the flow between them and SonarQube's numbers; in the
-   morning, copy a ready pull request for the original project. The same from a
-   terminal: `npm run nf` (status), `npm run nf -- watch`, `-- preview <fork>`,
-   `-- report`.
+Start the crew, wait for `Tirion is changing …` in the log, then kill it:
 
-   Try both designs now, with sample data: open
-   [`docs/design/dashboard-prototype.html`](docs/design/dashboard-prototype.html)
-   in a browser, and run `npm run -s design:cli` (then `-- watch` or `-- help`).
+```bash
+npm run night &
+tail -f runs/*/night-shift.log
+pkill -9 -f src/night-manager.ts
+```
 
-On Linux, or without Ollama installed, run Ollama in Docker as well:
-`docker compose --profile ollama up -d`, with `CREW_OLLAMA_HOST=http://ollama:11434`
-in `.env`.
-
-### Models
-
-| Part | Default | Change it with |
-| --- | --- | --- |
-| Omega agents (Triage, Reporter) | `ollama:gemma4:latest` | `OMEGA_MODEL` in `.env` (any `vendor:model`) |
-| Tirion (Fixer, Reviewer) | profile `local`: `qwen3.5:9b` on Ollama | `[roles] build` in `config/tirion/user-settings.toml` |
-
-## Judge guide: pull the plug in 60 seconds
-
-_Coming with build step 11:_ `npm run plug-test` starts the crew on a tiny
-fixture repo, kills it with SIGKILL mid-fix, restarts it, and prints PASS only if
-every finished step ran exactly once. `PLUG_TEST_STUB=1` replaces Tirion, GitHub
-and SonarQube with a scripted fake, so it needs no keys. Stub mode proves the
-crash safety; the real overnight log in `runs/` is the evidence for real runs.
+Within seconds the log shows `RESTART` and `RESUME … at=fix`. The same issue
+continues, and Triage is not run again. `state/ledger-moves.jsonl` has every state
+change, one line each.
 
 ## Guardrails
 
-- `policy.yaml`: which SonarQube rules the crew may fix, size caps, paths it must
-  never touch, and two attempts per item before "Needs you".
-- Tirion runs headless with `--prompt-permission-mode fail-on-ask`, so it can
-  never wait for a human.
-- Hooks in the fork block `git push`, `rm -rf` and edits to lockfiles or CI.
-  Only the Gatekeeper pushes.
-- The fork's main branch requires a pull request and the SonarQube check.
+- **`policy.yaml`** lists the rules the crew may fix and why each is safe, what it
+  only reports, and paths it never touches. On this fork that is one rule in two
+  forms: `parseInt` and `parseFloat` to `Number.parseInt` and `Number.parseFloat`,
+  which are the same functions. We chose it after a trial in which Tirion's
+  fixes for other rules passed all 576 tests and still changed behaviour
+  ([decisions](docs/decisions.md)).
+- Tirion runs with `--prompt-permission-mode fail-on-ask`, so it never waits for a
+  person, and it never gets a token. Only the Gatekeeper pushes.
+- Every log line passes through a secret scrubber.
+
+## Who wrote what
+
+We say this plainly, because the hackathon asks how the project was built.
+
+- **Tirion** writes every code change on the fork. In this repo it wrote the first
+  version of the logging, secret scrubbing, timestamps and crash-safe file code
+  (`src/log/`, `src/state/`) and the cost module (`src/crew/cost.ts`). Its sessions
+  are in [`docs/tirion-sessions/`](docs/tirion-sessions/).
+- **Claude** (Claude Code) wrote the rest of the crew (`src/crew/`, `src/ledger/`,
+  `src/night-manager.ts`, the final `src/config.ts`), the dashboard, most tests, the
+  setup and the documentation. We first tried to build the crew with Tirion on small local
+  models, which could not finish the larger modules in time.
+- **Omega** 1.5.0 runs the agents and workflows. **SonarQube Cloud** finds the issues
+  and decides what merges. The official run's model was Qwen3 Coder Next on OpenRouter.
+
+## Limits
+
+- The policy allows one kind of fix here, so the queue empties early in a 6-hour
+  run. The crew then stays on duty and checks SonarQube every 30 minutes.
+- The dashboard and log show `$0.00` spent: the crew does not yet record model cost.
+- There is no test-writing lane and no `nf` command line yet; both are only designed.
+- `docs/tirion-prompts/` is the original build plan. The code is simpler than the plan in places.
 
 ## Development
 
 ```bash
-npm run check     # typecheck + tests with coverage (writes coverage/lcov.info)
-npm run doctor    # environment health check; add -- --live to call the model
+npm run check     # typecheck, then tests with coverage
 ```
 
-Build order and prompts: [`docs/tirion-prompts/`](docs/tirion-prompts/README.md).
-Choices and trade-offs: [`docs/decisions.md`](docs/decisions.md).
-Rules for agents working here: [`AGENTS.md`](AGENTS.md).
-
-## Tools used
-
-- **Tirion**: main build tool. Wrote the crew's code; also the crew's worker on
-  the fork. Sessions in `docs/tirion-sessions/`.
-- **Omega** (`@future-agi/omega-core`, `-sdk`, `-memory` 1.5.0): the agents,
-  workflows and checkpoints.
-- **SonarQube Cloud**: analysis and the quality gate on both projects.
-- **Ollama**: local models for Omega's agents, and optionally for Tirion.
-- **Secondary AI tool: Claude**, for planning, reviews, documentation and the
-  repo scaffolding (Docker, CI, SonarQube config, the doctor in `src/doctor/`,
-  the Tirion prompt pack, the design prototypes). Its design work followed the
-  `frontend-design-deslop` skill by samber (MIT); the result is in `DESIGN.md`.
-
-## Limits and next steps
-
-_Written honestly after the official run._
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+Decisions: [`docs/decisions.md`](docs/decisions.md) · Design: [`DESIGN.md`](DESIGN.md) ·
+Rules for agents: [`AGENTS.md`](AGENTS.md) · License: [MIT](LICENSE)
