@@ -77,6 +77,9 @@ test("replay: only what happened before the clock", () => {
   const data = dataFrom();
   const early = buildView(data, Date.parse(data.run!.start!) + 20 * 60_000);
   assert.ok(early.figures.merged < 4);
+  const first = buildView(data, Date.parse(data.run!.start!) + 60_000);
+  assert.equal(first.figures.merged, 0, "nothing has merged one minute in");
+  assert.ok(first.items.every(i => i.state === "queued" && i.tries === 0));
   assert.ok(early.feed.length < data.events.length);
 });
 

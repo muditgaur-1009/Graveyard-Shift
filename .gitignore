@@ -15,3 +15,6 @@ work/
 
 .DS_Store
 *.log.tmp
+
+# The demo video is submitted as a link, not stored in git.
+/night-freight-demo.mp4

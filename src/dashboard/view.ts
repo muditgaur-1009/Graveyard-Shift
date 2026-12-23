@@ -266,7 +266,7 @@ export function flowCounts(moves: readonly Move[], itemCount: number): FlowCount
   return f;
 }
 
-function itemViews(items: readonly LedgerItem[], moves: readonly Move[], events: readonly CrewEvent[], startMs: number): ItemView[] {
+function itemViews(items: readonly LedgerItem[], moves: readonly Move[], events: readonly CrewEvent[], startMs: number, moveLog: ReadonlySet<string>): ItemView[] {
   const minute = (ts: string) => (ms(ts) - startMs) / 60000;
   const state = new Map<string, string>();
   const tries = new Map<string, number>();
@@ -291,8 +291,9 @@ function itemViews(items: readonly LedgerItem[], moves: readonly Move[], events:
       file: it.file ?? "",
       line: typeof it.line === "number" ? it.line : null,
       msg: it.message ?? "",
-      state: state.get(it.id) ?? it.state ?? "queued",
-      tries: tries.get(it.id) ?? it.attempts ?? 0,
+      // An item that only moves later in the log is still queued at this instant (replay).
+      state: state.get(it.id) ?? (moveLog.has(it.id) ? "queued" : it.state) ?? "queued",
+      tries: tries.get(it.id) ?? (moveLog.has(it.id) ? 0 : it.attempts) ?? 0,
       effortMin: it.effortMin ?? effortMinutes(it.effort),
       pr: it.pr == null ? "" : String(it.pr),
       reason: it.reason ?? "",
@@ -336,7 +337,7 @@ export function buildView(data: DashboardData, atMs: number): View {
     return !ended && lastHeartbeat != null && atMs - ms(lastHeartbeat.ts) > 10 * 60000 && !stopped;
   })();
 
-  const items = itemViews(data.items, moves, events, base);
+  const items = itemViews(data.items, moves, events, base, new Set(data.moves.map(m => m.id)));
   const gateWaiting = items.some(i => i.state === "gate_wait" || i.state === "pr_open");
 
   const agents = AGENTS.map(a => {
