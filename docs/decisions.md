@@ -2,6 +2,24 @@
 
 A few lines per choice: what we chose, why, and what we gave up. Newest first.
 
+## 2026-12-23 · Docker sets itself up from .env
+
+**Chose:** the crew container gives Tirion its model and key from `.env`, restarts
+only after a failure, keeps a night's name after midnight, and refuses to start
+beside a live crew (`scripts/docker-entrypoint.sh`, `scripts/container-start.ts`).
+Both services run without Linux capabilities. Tirion is pinned to 0.5.0.983, the
+version of the official run. Written by Claude.
+
+**Why:** with `unless-stopped`, a finished night started again, and a restart after
+midnight began a new one. Tirion's settings were mounted read-only, so signing in
+inside the container could not save them.
+
+**Tested** in a separate copy: the dashboard, one real Tirion edit, `kill -9` and
+restart, the end of a night, and the refusal. A full fix through to a merge has run
+only outside Docker.
+
+**Gave up:** the crew does not come back by itself after the machine reboots.
+
 ## 2026-12-23 · Claude wrote most of the crew, and the run moved to OpenRouter
 
 **Chose:** on the last day Claude wrote the ledger, the Omega workflow, the

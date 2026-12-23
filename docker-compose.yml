@@ -1,27 +1,39 @@
 # Night Freight
 #
-#   Mac (recommended): run Ollama natively so it uses the GPU, then
-#     docker compose up -d crew
-#   Linux or no Ollama installed: run Ollama in a container too
-#     docker compose --profile ollama up -d
+#   docker compose up -d --build dashboard    the dashboard only: http://localhost:4000
+#   docker compose up -d --build              the dashboard and the crew
+#
+# With OMEGA_MODEL=openrouter:... and OPENROUTER_API_KEY in .env, nothing else is
+# needed: Tirion gets the same model and key. With a local model:
+#   Mac: run Ollama natively, so it uses the GPU.
+#   Linux: docker compose --profile ollama up -d
 #     (and set CREW_OLLAMA_HOST=http://ollama:11434 in .env)
 #
 # One-off commands run in the same image:
 #     docker compose run --rm crew node src/doctor/cli.ts --live
-#     docker compose run --rm crew tirion auth login --setup
+#     docker compose run --rm crew tirion auth login --setup    (another provider)
 
 name: night-freight
 
+x-image: &image
+  build: .
+  image: night-freight-crew:dev
+  # The containers need no special rights from the host.
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 services:
   crew:
-    build: .
-    image: night-freight-crew:dev
+    <<: *image
+    entrypoint: ["sh", "scripts/docker-entrypoint.sh"]
+    command: ["node", "src/night-manager.ts"]
     # A tiny init as PID 1, so killing the crew's node process (the chaos test)
     # ends the container and the restart policy below brings it back.
     init: true
     # The restarter: after a crash or a chaos kill, Docker starts the crew again
-    # and it resumes from the ledger and checkpoints in ./state.
-    restart: unless-stopped
+    # and it resumes from the ledger and checkpoints in ./state. A finished night
+    # exits with 0 and stays finished.
+    restart: on-failure
     env_file:
       - path: .env
         required: false
@@ -38,17 +50,15 @@ services:
       - ./policy.yaml:/home/node/app/policy.yaml:ro
       # The fork's clone and worktrees: a named volume, much faster than a Mac bind mount.
       - work:/home/node/work
-      # Tirion's sessions and stored provider key.
+      # Tirion's settings, sessions and stored provider key.
       - tirion-home:/home/node/.tirion
-      # Tirion settings (copied from config/tirion/user-settings.example.toml by scripts/setup.sh).
-      - ./config/tirion/user-settings.toml:/home/node/.tirion/config/user-settings.toml:ro
     stop_grace_period: 30s
 
   # The dashboard at http://localhost:4000: paste a fork, preview, start, watch.
   # It only reads the crew's files; it writes state/target.json, state/control.json
   # and the `disabled:` line of policy.yaml when a person asks. runs/ is read-only.
   dashboard:
-    image: night-freight-crew:dev
+    <<: *image
     command: ["node", "src/dashboard/main.ts"]
     init: true
     restart: unless-stopped
@@ -57,16 +67,21 @@ services:
         required: false
     environment:
       DASHBOARD_HOST: 0.0.0.0
-      DASHBOARD_PORT: "4000"
+      DASHBOARD_PORT: ${DASHBOARD_PORT:-4000}
       OLLAMA_HOST: ${CREW_OLLAMA_HOST:-http://host.docker.internal:11434}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:${DASHBOARD_PORT:-4000}:${DASHBOARD_PORT:-4000}"
     volumes:
       - ./runs:/home/node/app/runs:ro
       - ./state:/home/node/app/state
       - ./policy.yaml:/home/node/app/policy.yaml
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.DASHBOARD_PORT).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
 
   ollama:
     image: ollama/ollama:0.40.22

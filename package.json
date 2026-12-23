@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test",
     "night": "bash scripts/night.sh",
-    "up": "docker compose up -d crew",
+    "dashboard": "node --env-file-if-exists=.env src/dashboard/main.ts",
+    "up": "docker compose up -d --build",
     "logs": "docker compose logs -f crew",
     "down": "docker compose down",
     "design:cli": "node docs/design/cli-prototype.mjs"

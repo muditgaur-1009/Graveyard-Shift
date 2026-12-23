@@ -1,8 +1,8 @@
 # Tirion user settings for the crew.
 #
-# Copy to config/tirion/user-settings.toml (gitignored). docker-compose.yml mounts
-# it at $TIRION_HOME/config/user-settings.toml inside the crew container.
-# On the host, copy it to ~/.tirion/config/user-settings.toml instead.
+# The crew container starts with these settings when OMEGA_MODEL is a local model
+# (scripts/docker-entrypoint.sh). On the host, copy this file to
+# ~/.tirion/config/user-settings.toml.
 # Check it with: tirion config validate
 #
 # Source: tirioncode.com/docs/local-models and /docs/providers (read 2026-12-19).

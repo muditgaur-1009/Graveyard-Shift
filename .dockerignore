@@ -9,3 +9,8 @@ runs
 .tirion-home
 .scannerwork
 config/tirion/user-settings.toml
+docs
+test
+.claude
+.github
+*.mp4

@@ -63,8 +63,28 @@ npm run night            # starts the crew; it runs until NIGHT_STOP_AT
 - `GITHUB_TOKEN` needs *Contents* and *Pull requests* (read and write) on the fork only.
 - `OMEGA_MODEL` picks the agents' model, for example `ollama:gemma4:latest` or
   `openrouter:qwen/qwen3-coder-next`. Tirion's model is set with `tirion auth login --setup`.
-- `docker-compose.yml` has the same crew and dashboard as services. The official
-  run used `npm run night`'s script directly on a Mac, not Docker.
+
+### With Docker
+
+You need only Docker and a filled-in `.env`. With `OMEGA_MODEL=openrouter:...` and
+`OPENROUTER_API_KEY` set, Tirion gets the same model and key by itself.
+
+```bash
+docker compose up -d --build dashboard    # only the dashboard: http://localhost:4000
+docker compose up -d --build              # the dashboard and the crew
+docker compose logs -f crew               # watch the crew
+docker compose down                       # stop; runs/ and state/ stay on your disk
+```
+
+- If the crew dies, Docker restarts it and it resumes the same night. A finished
+  night stays finished. After a reboot, run `docker compose up -d` again.
+- A crew container refuses to start while another crew is working in the same folder.
+- For a local model, run Ollama on a Mac directly, or on Linux add `--profile ollama`
+  and set `CREW_OLLAMA_HOST=http://ollama:11434`. For another provider, run
+  `docker compose run --rm crew tirion auth login --setup` once.
+- If port 4000 is taken, set `DASHBOARD_PORT` in `.env`.
+
+The official run used `npm run night` directly on a Mac, not Docker.
 
 ## Judge guide: pull the plug
 

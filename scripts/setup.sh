@@ -74,7 +74,8 @@ cat <<'EOF'
 Next steps
   1. Fill in .env (SonarQube and GitHub values for the fork).
   2. Install Tirion on this machine to build the code (see README, step 2).
-  3. Set Tirion's model once inside the container:
+  3. In Docker, Tirion uses OMEGA_MODEL when it is an openrouter: model, or Ollama.
+     For another provider, run once:
        docker compose run --rm crew tirion auth login --setup
   4. Check the container end to end:
        docker compose run --rm crew node src/doctor/cli.ts --live

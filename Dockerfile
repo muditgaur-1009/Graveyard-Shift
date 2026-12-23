@@ -11,8 +11,8 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl git gh procps \
  && rm -rf /var/lib/apt/lists/*
 
-# Pin Tirion once you know a good version: docker compose build --build-arg TIRION_VERSION=x.y.z
-ARG TIRION_VERSION=
+# The version of the official 6-hour run. Another one: docker compose build --build-arg TIRION_VERSION=x.y.z
+ARG TIRION_VERSION=0.5.0.983
 
 USER node
 ENV HOME=/home/node \
@@ -35,6 +35,8 @@ WORKDIR /home/node/app
 COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --chown=node:node src ./src
+COPY --chown=node:node scripts/container-start.ts scripts/docker-entrypoint.sh ./scripts/
+COPY --chown=node:node config/tirion/user-settings.example.toml ./config/tirion/
 COPY --chown=node:node policy.yaml ./
 
 # Node runs TypeScript directly (type stripping, Node 22.18+).
